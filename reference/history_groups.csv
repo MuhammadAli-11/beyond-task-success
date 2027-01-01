@@ -1,0 +1,5 @@
+slot,model,revision,chunks,orders,rows,calls,batches,tokens,generation_tokens,truncated
+a,Qwen/Qwen3-4B-Instruct-2507,cdbee75f17c01a7cc42f958dc650907174af0554,6,144,432,1296,54,319734,7776,0
+b,HuggingFaceTB/SmolLM2-1.7B-Instruct,31b70e2e869a7173562077fd711b654946d38674,6,144,432,1296,54,351617,7776,0
+c,Qwen/Qwen2.5-7B-Instruct,a09a35458c702b33eeacc393d103063234e8bc28,6,144,432,1284,54,316815,7704,0
+d,allenai/OLMo-2-1124-7B-Instruct,470b1fba1ae01581f270116362ee4aa1b97f4c84,6,144,432,1296,54,311507,7776,0

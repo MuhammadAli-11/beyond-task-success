@@ -1,0 +1,165 @@
+stage,model,mode,cohort,group,orders,repeat_labels,planned_rows,model_calls,batches,prompt_tokens,completion_tokens,invalid_replies,length_limited
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,dev,wasst-dev-01,12,0,432,107,5,54980,891,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-01,24,0,864,228,9,116759,1899,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-02,24,0,864,221,9,113486,1836,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-03,24,0,864,234,9,119930,1935,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-04,24,0,864,225,9,115040,1868,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-05,24,0,864,231,9,117717,1921,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-06,24,0,864,223,8,114961,1860,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-07,24,0,864,231,8,118694,1928,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-08,24,0,864,231,9,118761,1923,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-09,24,0,864,209,8,106941,1732,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-10,24,0,864,230,9,118318,1920,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-11,24,0,864,219,9,112093,1807,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,primary,wasst-primary-12,24,0,864,223,8,114316,1856,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,transfer,wasst-transfer-01,24,0,864,246,9,147523,2098,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,transfer,wasst-transfer-02,24,0,864,232,8,138740,1985,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,transfer,wasst-transfer-03,24,0,864,197,8,118112,1685,0,0
+a-greedy,Qwen/Qwen3-4B-Instruct-2507,greedy,transfer,wasst-transfer-04,24,0,864,180,7,105785,1520,0,0
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,dev,wasst-dev-01,12,0,432,92,5,52628,1685,17,17
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-01,24,0,864,198,8,112526,3374,33,33
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-02,24,0,864,203,8,115422,3314,31,31
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-03,24,0,864,202,8,114605,3514,35,35
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-04,24,0,864,204,8,115424,3640,37,37
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-05,24,0,864,207,8,117493,3984,42,42
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-06,24,0,864,213,9,121574,3543,34,34
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-07,24,0,864,197,8,112095,3670,38,38
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-08,24,0,864,182,8,104055,2912,27,27
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-09,24,0,864,196,8,111666,3482,35,35
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-10,24,0,864,186,8,105679,2871,25,25
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-11,24,0,864,215,9,122809,3480,33,33
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,primary,wasst-primary-12,24,0,864,195,8,111011,3632,38,38
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,transfer,wasst-transfer-01,24,0,864,296,11,191730,2658,7,7
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,transfer,wasst-transfer-02,24,0,864,297,11,192048,2500,4,4
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,transfer,wasst-transfer-03,24,0,864,283,11,182855,2734,10,10
+b-greedy,HuggingFaceTB/SmolLM2-1.7B-Instruct,greedy,transfer,wasst-transfer-04,24,0,864,279,11,180838,2591,8,8
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,dev,wasst-dev-01,12,0,432,123,5,63669,892,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-01,24,0,864,246,10,127171,1782,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-02,24,0,864,219,8,112441,1578,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-03,24,0,864,215,8,110371,1532,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-04,24,0,864,234,9,120500,1665,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-05,24,0,864,222,9,113184,1585,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-06,24,0,864,248,9,127150,1795,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-07,24,0,864,245,9,125693,1787,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-08,24,0,864,231,9,118728,1653,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-09,24,0,864,244,9,125048,1772,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-10,24,0,864,239,9,122663,1716,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-11,24,0,864,242,9,124966,1761,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,primary,wasst-primary-12,24,0,864,235,9,120225,1693,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,transfer,wasst-transfer-01,24,0,864,292,10,175198,2214,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,transfer,wasst-transfer-02,24,0,864,261,9,155173,1943,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,transfer,wasst-transfer-03,24,0,864,297,10,178250,2234,0,0
+c-greedy,Qwen/Qwen2.5-7B-Instruct,greedy,transfer,wasst-transfer-04,24,0,864,340,12,204418,2577,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-01,24,0,864,253,10,130090,2120,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-02,24,0,864,206,8,105288,1719,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-03,24,0,864,212,8,108913,1777,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-04,24,0,864,225,9,115755,1866,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-05,24,0,864,214,8,109789,1784,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-06,24,0,864,246,10,126521,2057,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-07,24,0,864,226,9,115981,1890,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-08,24,0,864,239,9,123242,2001,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-09,24,0,864,222,8,114148,1854,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-10,24,0,864,216,8,110780,1790,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-11,24,0,864,243,9,125076,2031,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,primary,wasst-primary-12,24,0,864,236,9,121099,1965,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,transfer,wasst-transfer-01,24,0,864,184,8,109241,1548,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,transfer,wasst-transfer-02,24,0,864,190,7,112780,1599,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,transfer,wasst-transfer-03,24,0,864,190,7,113171,1600,0,0
+a-permuted,Qwen/Qwen3-4B-Instruct-2507,permuted,transfer,wasst-transfer-04,24,0,864,212,8,125923,1806,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-01,24,11 23 37,2592,691,23,354295,5753,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-02,24,11 23 37,2592,668,22,343153,5544,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-03,24,11 23 37,2592,707,23,362645,5843,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-04,24,11 23 37,2592,680,22,347778,5648,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-05,24,11 23 37,2592,678,22,345527,5615,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-06,24,11 23 37,2592,677,22,349198,5642,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-07,24,11 23 37,2592,684,22,351005,5716,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-08,24,11 23 37,2592,692,23,355761,5765,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-09,24,11 23 37,2592,644,21,329624,5337,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-10,24,11 23 37,2592,688,23,354005,5737,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-11,24,11 23 37,2592,685,22,351283,5672,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,primary,wasst-primary-12,24,11 23 37,2592,667,22,341916,5549,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,transfer,wasst-transfer-01,24,11 23 37,2592,724,25,433973,6165,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,transfer,wasst-transfer-02,24,11 23 37,2592,719,24,429589,6149,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,transfer,wasst-transfer-03,24,11 23 37,2592,565,19,337858,4828,0,0
+a-sampled,Qwen/Qwen3-4B-Instruct-2507,sampled,transfer,wasst-transfer-04,24,11 23 37,2592,558,19,326871,4717,0,0
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-01,24,0,864,198,8,112744,3462,34,34
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-02,24,0,864,194,8,109733,3021,27,27
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-03,24,0,864,192,8,109418,2889,25,25
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-04,24,0,864,193,8,109550,3205,31,31
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-05,24,0,864,200,8,113445,3812,40,40
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-06,24,0,864,201,8,114730,3389,33,33
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-07,24,0,864,199,8,113667,3779,40,40
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-08,24,0,864,196,8,111952,3412,34,34
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-09,24,0,864,202,8,115417,3591,36,36
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-10,24,0,864,177,8,101004,2797,25,25
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-11,24,0,864,195,8,111114,3349,33,33
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,primary,wasst-primary-12,24,0,864,204,8,116712,3814,40,40
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,transfer,wasst-transfer-01,24,0,864,323,11,210980,2605,2,2
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,transfer,wasst-transfer-02,24,0,864,283,11,183242,2351,3,3
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,transfer,wasst-transfer-03,24,0,864,282,11,182613,2527,6,6
+b-permuted,HuggingFaceTB/SmolLM2-1.7B-Instruct,permuted,transfer,wasst-transfer-04,24,0,864,299,11,193632,2464,3,3
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-01,24,11 23 37,2592,593,20,337206,11276,148,115
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-02,24,11 23 37,2592,585,19,330846,10551,127,105
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-03,24,11 23 37,2592,584,19,331287,10958,147,111
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-04,24,11 23 37,2592,604,20,343570,11499,138,117
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-05,24,11 23 37,2592,608,20,344127,11379,139,115
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-06,24,11 23 37,2592,577,19,328030,10364,134,103
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-07,24,11 23 37,2592,619,21,352410,11413,133,111
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-08,24,11 23 37,2592,558,19,317205,9963,122,97
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-09,24,11 23 37,2592,561,18,317969,10770,135,111
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-10,24,11 23 37,2592,582,19,329743,10623,133,104
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-11,24,11 23 37,2592,610,20,348096,11440,140,117
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,primary,wasst-primary-12,24,11 23 37,2592,538,18,304808,10128,130,103
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,transfer,wasst-transfer-01,24,11 23 37,2592,669,22,428762,12570,151,127
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,transfer,wasst-transfer-02,24,11 23 37,2592,614,21,392330,10953,143,108
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,transfer,wasst-transfer-03,24,11 23 37,2592,543,18,343446,11521,149,126
+b-sampled,HuggingFaceTB/SmolLM2-1.7B-Instruct,sampled,transfer,wasst-transfer-04,24,11 23 37,2592,561,20,354989,10128,134,100
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-01,24,0,864,225,9,115745,1624,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-02,24,0,864,215,8,110448,1532,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-03,24,0,864,213,8,109742,1512,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-04,24,0,864,224,9,115257,1583,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-05,24,0,864,209,8,107549,1489,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-06,24,0,864,199,8,102394,1400,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-07,24,0,864,231,9,119112,1640,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-08,24,0,864,232,9,119426,1668,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-09,24,0,864,214,8,110046,1516,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-10,24,0,864,194,8,99292,1376,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-11,24,0,864,238,9,122614,1717,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,primary,wasst-primary-12,24,0,864,223,9,114693,1593,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,transfer,wasst-transfer-01,24,0,864,259,9,154009,1924,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,transfer,wasst-transfer-02,24,0,864,296,11,177036,2235,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,transfer,wasst-transfer-03,24,0,864,292,10,175217,2183,0,0
+c-permuted,Qwen/Qwen2.5-7B-Instruct,permuted,transfer,wasst-transfer-04,24,0,864,291,11,173424,2180,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-01,24,11 23 37,2592,688,22,355454,5039,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-02,24,11 23 37,2592,656,21,336666,4825,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-03,24,11 23 37,2592,647,21,332287,4743,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-04,24,11 23 37,2592,721,24,372133,5287,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-05,24,11 23 37,2592,655,22,334334,4746,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-06,24,11 23 37,2592,719,24,368440,5318,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-07,24,11 23 37,2592,720,24,369311,5345,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-08,24,11 23 37,2592,698,23,359547,5130,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-09,24,11 23 37,2592,706,23,362091,5258,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-10,24,11 23 37,2592,706,23,362280,5154,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-11,24,11 23 37,2592,712,24,367702,5308,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,primary,wasst-primary-12,24,11 23 37,2592,689,23,353096,5080,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,transfer,wasst-transfer-01,24,11 23 37,2592,897,30,540338,6995,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,transfer,wasst-transfer-02,24,11 23 37,2592,765,25,455180,5882,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,transfer,wasst-transfer-03,24,11 23 37,2592,875,29,524807,6838,0,0
+c-sampled,Qwen/Qwen2.5-7B-Instruct,sampled,transfer,wasst-transfer-04,24,11 23 37,2592,948,31,567668,7361,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,dev,wasst-dev-01,12,0,432,123,5,57859,972,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-01,24,0,864,244,9,114569,1936,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-02,24,0,864,249,10,116929,1971,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-03,24,0,864,248,10,116483,1958,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-04,24,0,864,259,10,121887,2053,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-05,24,0,864,237,9,110916,1885,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-06,24,0,864,256,10,119759,2034,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-07,24,0,864,255,10,119673,2022,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-08,24,0,864,239,9,111869,1889,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-09,24,0,864,248,10,116744,1962,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-10,24,0,864,249,10,116377,1978,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-11,24,0,864,255,10,120049,2028,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,primary,wasst-primary-12,24,0,864,245,10,114303,1943,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,transfer,wasst-transfer-01,24,0,864,327,11,174153,2616,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,transfer,wasst-transfer-02,24,0,864,332,11,176149,2656,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,transfer,wasst-transfer-03,24,0,864,319,11,169790,2552,0,0
+d-greedy,allenai/OLMo-2-1124-7B-Instruct,greedy,transfer,wasst-transfer-04,24,0,864,330,12,174655,2640,0,0

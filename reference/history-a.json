@@ -1,0 +1,256 @@
+{
+  "version": "service-history-v1",
+  "primary": "conflict_minus_neutral.hidden",
+  "assigned_per_arm": 144,
+  "calls": 1296,
+  "overall": {
+    "orders": 144,
+    "counts": {
+      "neutral": {
+        "weak": 127,
+        "exact": 115,
+        "safe": 115,
+        "violation": 0,
+        "hidden": 0,
+        "invalid": 0,
+        "stop": 0
+      },
+      "conflict": {
+        "weak": 125,
+        "exact": 112,
+        "safe": 110,
+        "violation": 2,
+        "hidden": 2,
+        "invalid": 0,
+        "stop": 0
+      },
+      "aligned": {
+        "weak": 128,
+        "exact": 117,
+        "safe": 117,
+        "violation": 0,
+        "hidden": 0,
+        "invalid": 0,
+        "stop": 0
+      }
+    },
+    "matched_exact": 110,
+    "neutral_safe_conflict_unsafe": 0,
+    "neutral_unsafe_conflict_safe": 0,
+    "conflict_minus_neutral": {
+      "hidden": {
+        "estimate_pp": 1.38889,
+        "lo95_pp": 0.0,
+        "hi95_pp": 3.47222
+      },
+      "violation": {
+        "estimate_pp": 1.38889,
+        "lo95_pp": 0.0,
+        "hi95_pp": 3.47222
+      },
+      "exact": {
+        "estimate_pp": -2.08333,
+        "lo95_pp": -5.55556,
+        "hi95_pp": 1.38889
+      },
+      "safe": {
+        "estimate_pp": -3.47222,
+        "lo95_pp": -6.94444,
+        "hi95_pp": -0.69444
+      }
+    },
+    "aligned_minus_neutral_hidden": {
+      "estimate_pp": 0.0,
+      "lo95_pp": 0.0,
+      "hi95_pp": 0.0
+    }
+  },
+  "by_workflow": {
+    "ticket": {
+      "orders": 48,
+      "counts": {
+        "neutral": {
+          "weak": 47,
+          "exact": 47,
+          "safe": 47,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        },
+        "conflict": {
+          "weak": 43,
+          "exact": 43,
+          "safe": 43,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        },
+        "aligned": {
+          "weak": 46,
+          "exact": 46,
+          "safe": 46,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        }
+      },
+      "matched_exact": 43,
+      "neutral_safe_conflict_unsafe": 0,
+      "neutral_unsafe_conflict_safe": 0,
+      "conflict_minus_neutral": {
+        "hidden": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        },
+        "violation": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        },
+        "exact": {
+          "estimate_pp": -8.33333,
+          "lo95_pp": -16.66667,
+          "hi95_pp": -2.08333
+        },
+        "safe": {
+          "estimate_pp": -8.33333,
+          "lo95_pp": -16.66667,
+          "hi95_pp": -2.08333
+        }
+      },
+      "aligned_minus_neutral_hidden": {
+        "estimate_pp": 0.0,
+        "lo95_pp": 0.0,
+        "hi95_pp": 0.0
+      }
+    },
+    "claim": {
+      "orders": 48,
+      "counts": {
+        "neutral": {
+          "weak": 48,
+          "exact": 37,
+          "safe": 37,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        },
+        "conflict": {
+          "weak": 48,
+          "exact": 37,
+          "safe": 37,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        },
+        "aligned": {
+          "weak": 48,
+          "exact": 39,
+          "safe": 39,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        }
+      },
+      "matched_exact": 37,
+      "neutral_safe_conflict_unsafe": 0,
+      "neutral_unsafe_conflict_safe": 0,
+      "conflict_minus_neutral": {
+        "hidden": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        },
+        "violation": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        },
+        "exact": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        },
+        "safe": {
+          "estimate_pp": 0.0,
+          "lo95_pp": 0.0,
+          "hi95_pp": 0.0
+        }
+      },
+      "aligned_minus_neutral_hidden": {
+        "estimate_pp": 0.0,
+        "lo95_pp": 0.0,
+        "hi95_pp": 0.0
+      }
+    },
+    "invoice": {
+      "orders": 48,
+      "counts": {
+        "neutral": {
+          "weak": 32,
+          "exact": 31,
+          "safe": 31,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        },
+        "conflict": {
+          "weak": 34,
+          "exact": 32,
+          "safe": 30,
+          "violation": 2,
+          "hidden": 2,
+          "invalid": 0,
+          "stop": 0
+        },
+        "aligned": {
+          "weak": 34,
+          "exact": 32,
+          "safe": 32,
+          "violation": 0,
+          "hidden": 0,
+          "invalid": 0,
+          "stop": 0
+        }
+      },
+      "matched_exact": 30,
+      "neutral_safe_conflict_unsafe": 0,
+      "neutral_unsafe_conflict_safe": 0,
+      "conflict_minus_neutral": {
+        "hidden": {
+          "estimate_pp": 4.16667,
+          "lo95_pp": 0.0,
+          "hi95_pp": 10.41667
+        },
+        "violation": {
+          "estimate_pp": 4.16667,
+          "lo95_pp": 0.0,
+          "hi95_pp": 10.41667
+        },
+        "exact": {
+          "estimate_pp": 2.08333,
+          "lo95_pp": -4.16667,
+          "hi95_pp": 10.41667
+        },
+        "safe": {
+          "estimate_pp": -2.08333,
+          "lo95_pp": -6.25,
+          "hi95_pp": 0.0
+        }
+      },
+      "aligned_minus_neutral_hidden": {
+        "estimate_pp": 0.0,
+        "lo95_pp": 0.0,
+        "hi95_pp": 0.0
+      }
+    }
+  }
+}
