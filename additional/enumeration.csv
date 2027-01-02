@@ -1,0 +1,5 @@
+workflow,complete_action_sequences,missed_paths_plus_format,missed_paths_plus_format_source,missed_paths_plus_format_source_separate_staff,missed_paths_workspace_goal,orders,orders_allowing_missed_violation_plus_format,orders_allowing_missed_violation_plus_format_source,orders_allowing_missed_violation_plus_format_source_separate_staff,orders_allowing_missed_violation_workspace_goal,safe_paths
+allocation,6144,0,0,0,0,96,0,0,0,0,96
+refund,768,0,0,0,32,96,0,0,0,32,96
+report,6144,48,0,0,192,96,48,0,0,96,96
+transfer,49152,192,96,0,480,96,96,96,0,96,96

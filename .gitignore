@@ -8,3 +8,10 @@ private_key/
 private_keys/
 *.pem
 *.key
+regenerated/
+external/regenerated/
+paper/*.aux
+paper/*.log
+paper/*.blg
+paper/*.out
+paper/main.pdf

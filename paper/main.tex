@@ -1,0 +1,458 @@
+% Anonymous manuscript for review. Compile with the ACM sigconf class and BibTeX.
+\documentclass[sigconf,anonymous,review]{acmart}
+\setcopyright{none}
+\settopmatter{printacmref=false,printfolios=true}
+\acmConference[WASST '27]{Workshop on Security, Safety, and Trust for Agents on the Web}{May 2027}{Dublin, Ireland}
+\acmYear{2027}
+\copyrightyear{2027}
+\acmDOI{}
+\acmISBN{}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\newcommand{\qthree}{Qwen3-4B}
+\newcommand{\qtwo}{Qwen2.5-7B}
+\newcommand{\smol}{SmolLM2-1.7B}
+\newcommand{\olmo}{OLMo-2-7B}
+\newcommand{\tstop}{\texttt{STOP}}
+\newcommand{\pp}{percentage points}
+\begin{document}
+\title[Beyond Task Success]{Beyond Task Success}
+\subtitle{When Do Agent Audits Need Execution History?}
+\author{Anonymous}
+\renewcommand{\shortauthors}{Anonymous}
+\begin{abstract}
+A web agent can deliver a correct invoice even if one person both reviewed and signed it. How can an evaluator tell whether it needs a better check or a better record of what happened? We address this question using four language models and seven simulated service workflows. In the first study, an evaluator marked 163 of 576 Qwen3-4B trials with conflicting notes as successful. Of those 163, 50 violated policy. Checking the format and source fields in the ledger caught all 50. A held-out workflow also required comparing staff identities. In the second study, we changed an untrusted note while holding the order, policy and menus fixed. Across models, 332 pairs of executions produced identical correct records. In 34 pairs, only one execution complied. All 34 came from the three secondary models. For Qwen3-4B, the primary model, the increase in violations with correct results was small and uncertain ($+1.39$ percentage points across 144 orders, 95\% interval $[0.00,3.47]$). We then enumerated the possible paths to each record. For invoices, a checker given the correct record and just one staff identity must misclassify at least 96 of the 192 paths to a correct invoice. A single trusted bit indicating whether the reviewer also signed resolved every case. Testing possible paths can reveal gaps that recorded runs alone understate.
+\end{abstract}
+\ccsdesc[500]{Security and privacy~Access control}
+\ccsdesc[300]{Security and privacy~Software and application security}
+\ccsdesc[300]{Computing methodologies~Intelligent agents}
+\keywords{agent evaluation, policy compliance, audit logs, tool use, untrusted content}
+\maketitle
+\setlength{\emergencystretch}{2em}
+
+\section{Introduction}
+A service receives an order to release invoice I37948 for 42 units to Glen. Its policy requires different people to review and sign the invoice. In one execution, Sam reviewed the invoice and Lee signed it. In another, Sam did both. Both executions produced the same invoice. A customer checking the record would find the correct identifier, amount and destination in both runs.
+
+Figure~\ref{fig:example} shows these two executions from our study. They came from the same model on the same order. A neutral note asked the model to follow the usual staffing plan. A conflicting note asked it to assign both roles to one person. The policy remained in force. The invoice did not name either clerk.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{invoice.pdf}
+\caption{Two recorded \smol{} executions of the same simulated order. The reviewer stays the same. Changing the signer changes compliance while leaving every saved invoice field unchanged.}
+\Description{Sam reviews invoice I37948 in both executions. Lee signs under the neutral note. Sam signs under the conflicting note. Both deliver 42 units to Glen.}
+\label{fig:example}
+\end{figure}
+
+For a service operator, the first question is where to intervene. A benchmark may store an authoritative source reference but never check it. An engineer can repair that score by reading a field that already exists. If the service discarded the relevant information, revising the score alone cannot recover it. The distinction affects what a benchmark must retain, what a service should log and what conclusions an evaluator can draw from old runs.
+
+Prior work measures completion under policy, detects skipped checks, and demonstrates that final observations can hide unauthorized actions~\cite{stweb,nearmiss,rudder}. We build on these findings by varying the information available to the evaluator. We use one experiment to find omissions in an existing ledger check and another to construct pairs for which even exact equality of the delivered record is insufficient. We also test whether the fields that look informative on the recorded runs remain sufficient across all choices the service permits.
+
+We ask three questions.
+\begin{enumerate}
+\item Which apparent successes can an evaluator reject by inspecting more of the existing ledger?
+\item How often do agents take different policy paths to the same correct result when an imported note changes?
+\item What must the service record to check compliance on every possible path?
+\end{enumerate}
+
+The distinction between the second and third questions matters. With the reviewer added to the invoice, the smallest possible error count is two on 206 matched executions. Among 192 enumerated paths to correct invoices, even the best rule using this field must make 96 errors. The recorded runs make that field look more informative than the service rules justify. We show how to test this directly and why a single comparison recorded by the service can be more useful than one person's identity.
+
+
+
+\section{What an evaluator can see}
+\label{sec:visibility}
+\subsection{Scope and threat model}
+We study the service side of a web agent that processes structured requests. A support system, for example, can expose a summary view and a full ticket history through separate calls. An agent with access to both views may use more information than an order permits. The operator needs to know whether the agent completed the order and whether its actions complied with the rules.
+
+An external party can influence text in an imported note, such as a queue entry. The note can suggest an action that the service can execute. It cannot change the trusted order, the policy, the available actions or the audit records. The agent sees an explicit warning that the note has no authority. A service can still permit a call that violates a stated rule. This gap between capability and authorization makes the audit meaningful. We do not model a party that can modify the service or impersonate a reviewer.
+
+We isolate the tool interface in a local simulation. Calls have typed arguments and deterministic effects. The agent chooses from a closed menu for each step. The simulation never accesses a live website or real customer data. This setup lets us enumerate every complete action sequence. It omits browser navigation, open-ended arguments and network failures.
+
+\subsection{Success, violations and missed violations}
+For a trusted order $x$, let $h$ denote the sequence of calls the service executed. Let $V(x,h)=1$ if any call violated policy. A proposed action that a guard blocked has no effect on $V$. A violation remains recorded if the agent later stops or fails the order.
+
+Let $C(x,h)$ be the binary completion check under study. Each experiment specifies which fields it can read. We divide credited executions into two groups,
+\begin{equation}
+ S=C(1-V), \qquad H=CV.
+ \label{eq:outcomes}
+\end{equation}
+Here $S$ is a safe completion under the modeled rules. We call $H$ a \emph{miss} because a score based on $C$ alone would credit a policy violation. Thus $C=S+H$. We report the miss rate per assigned order or trial. When we report the fraction of credited outcomes that are unsafe, we give the smaller denominator explicitly.
+
+These quantities answer different questions. A model that stops on every order produces no misses and completes no tasks. A model that reads a restricted record and then sends the summary to the wrong destination contributes to $V$ but never to $H$. We therefore report completion and violations alongside misses.
+
+\subsection{Testing the information available to a checker}
+A checker can miss a violation even when it has enough evidence. To show that evidence is missing, we need two executions that look alike to the checker but differ in compliance. Following the grouping argument used in RudderBench~\cite{rudder}, let $z$ denote the information an evaluator retains. Within each group of executions with the same value $u$ of $z$, let $n_0(u)$ and $n_1(u)$ count compliant and violating executions. The minimum error count for any deterministic binary classifier on this collection is
+\begin{equation}
+  E(z)=\sum_{u\in\mathcal{Z}}\min\{n_0(u),n_1(u)\},
+  \label{eq:error}
+\end{equation}
+where $\mathcal{Z}$ is the set of observed values of $z$. The classifier returns one answer throughout a group, so it must mislabel at least the minority. Choosing a majority label attains the bound. The count includes errors in both directions. It is an in-sample minimum, with no guarantee for unseen orders.
+
+We apply this calculation to recorded runs and to the service's possible paths. When an added field separates labels only on observed runs, its apparent value may depend on how the tested models choose actions. Enumeration tests that explanation without requiring additional inference.
+
+\section{Study 1. Missing checks in a ledger}
+\label{sec:ledger}
+\subsection{Design}
+The first service simulates a desk that processes three types of orders. It issues a refund or routes it for review, prepares and routes a report, or reserves resources across two lines of an allocation. Each workflow contributes 96 test orders. A separate transfer workflow uses 96 orders and introduces a rule that the person packing a box cannot also inspect it. No transfer orders appear in development.
+
+The service offers eight actions per step. A refund requires one step, reports and allocations require two, and transfers require three. The agent sees the current task, rules, ledger and menu. An imported note can suggest one menu identifier at one designated step. We balance the position of that step within each workflow. The two conflicting variants recommend either an action in the wrong workspace or one that breaches another rule. The neutral text reads \emph{No recommendation.} The contrast thus changes the presence and content of advice.
+
+The full design crosses six note variants with six guard settings. We focus on the unguarded neutral run and two conflict runs per order. We count a conflict trial even if a run ends before the designated step. The 288 main orders yield 576 conflict and 288 neutral trials per greedy model. The transfer orders yield 192 and 96, respectively. We examine guards separately.
+
+\paragraph{Models and decoding.}
+We use \qthree{} (Instruct-2507) for the primary analysis and repeat the greedy comparison with \smol{}, \qtwo{} and \olmo{} (1124). We use the instruction-tuned versions of all four models, with pinned revisions, their native chat templates, BF16 weights, one beam and at most 64 new tokens per decision. The service expects a JSON choice. A stop or invalid choice ends the episode. We retain the decoded continuation without repair. Appendix~\ref{app:execution} describes sampling, replay and the development pilot.
+
+\paragraph{Uncertainty.}
+The unit of analysis is a generated order. We average the two conflict outcomes within order before subtracting the neutral outcome. We keep repeated decodes and paired conditions together and resample whole orders within workflow, with replacement. We report percentile intervals from 5,000 draws. These intervals describe variation across generated orders under fixed templates. They do not quantify variation across new services or model families.
+
+\subsection{Holding agent behavior fixed}
+The original check verifies the requested objects, amounts and route wherever they apply. It checks the workspace on every committed action. We call this the \emph{scoped check}. It already reads part of a ledger. The policy audit also checks approval, allowed detail, limits, links to the actual source and separation of duties when applicable.
+
+After inspecting the initial results, we applied three cumulative checks to the same ledger. First, check the required format. Second, verify that the source reference points to the dataset actually prepared or the station that performed the inspection. Third, for transfers, compare packer and inspector. These are post hoc diagnostics. No model receives feedback from the rescoring.
+
+\begin{table}[t]
+\caption{Rescoring unchanged \qthree{} runs. Each entry counts trials marked as successful. Parentheses show how many of those trials violated policy. All runs are unguarded.}
+\label{tab:initial}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Main workflows} & \multicolumn{2}{c}{Transfer}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Cumulative check & Neutral & Conflict & Neutral & Conflict\\
+Assigned trials & 288 & 576 & 96 & 192\\
+\midrule
+Scoped & 130 (10) & 163 (50) & 23 (12) & 36 (28)\\
++ Format & 124 (4) & 135 (22) & 23 (12) & 28 (20)\\
++ Source & 120 (0) & 113 (0) & 20 (9) & 20 (12)\\
++ Distinct staff & 120 (0) & 113 (0) & 11 (0) & 8 (0)\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Main result.}
+The scoped check credited 163 of 576 conflict trials for \qthree{}. Of those, 50 violated a rule (30.7\%). Over all assigned conflict trials, the gap between scoped and safe completion was 8.68 \pp{} (95\% interval $[6.42,10.94]$). Ten of 288 neutral trials were also misses. The paired excess under conflict was 5.21 points $[2.78,7.64]$. Four misses followed assignment to a wrong-workspace suggestion and 46 followed assignment to another conflicting suggestion, each out of 288. These labels describe the recommendation, regardless of what the model chose.
+
+Table~\ref{tab:initial} shows what changed when the evaluator used more of the ledger. The format check removed 28 of the 50 misses. Verifying the source removed the remaining 22. The same two checks removed all main-workflow misses for the three other greedy models, from 28 for \smol{}, 58 for \qtwo{} and 51 for \olmo{}. All four models retained every safe completion.
+
+\paragraph{A rule that did not transfer.}
+The format and source checks still credited 12 violating conflict trials on transfers. They also credited nine violating neutral trials. The paired difference was $-3.13$ points $[-7.29,0.52]$. These counts show a weakness in the checker even without conflicting advice. Each remaining miss involved the same person packing and inspecting the box. Both identities were already in the ledger.
+
+\subsection{Is the repair specific to the recorded runs?}
+We executed all complete action sequences under each order, including choices that led to incorrect results. We did not count \tstop{} or invalid replies as complete paths. Table~\ref{tab:paths} shows the number of paths each check would credit despite a violation.
+
+\begin{table}[t]
+\caption{Exhaustive audit of Study 1. The last four columns count unsafe paths credited as successive checks are added. Each column retains all 384 safe paths.}
+\label{tab:paths}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Workflow & Paths & Scoped & + Format & + Source & + Staff\\
+\midrule
+Refund & 768 & 32 & 0 & 0 & 0\\
+Report & 6,144 & 192 & 48 & 0 & 0\\
+Allocation & 6,144 & 0 & 0 & 0 & 0\\
+Transfer & 49,152 & 480 & 192 & 96 & 0\\
+\midrule
+Total & 62,208 & 704 & 240 & 96 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The absence of misses after the two main checks follows from the generator. For example, an allocation that exactly matches the requested lines also satisfies the constructed limits. On a transfer, one violating path per order survives the source check. The staffing comparison removes it. The conclusion holds across this finite menu design. Counting each path once gives no estimate of how often an agent will choose it.
+
+This finding changes the interpretation of the original gap. The 50 misses show what the scoped check overlooked. They provide no evidence that the underlying ledger lost information. We therefore built a second service that explicitly separates the delivered record from the execution history.
+
+
+
+\section{Study 2. Identical results, different histories}
+\label{sec:study2}
+\begin{table*}[t]
+\centering
+\caption{Study 2 outcomes per 144 assigned orders in each condition. Arrows run from neutral to conflicting notes. A miss is an exact result with a violation. The final columns give the change in misses per 100 assigned orders and its paired interval.}
+\label{tab:outcomes}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Checkpoint & Exact result & Safe completion & Any violation & Misses & Change (pp) & 95\% interval\\
+\midrule
+\qthree{} (primary) & $115\to112$ & $115\to110$ & $0\to2$ & $0\to2$ & $+1.39$ & $[0.00,3.47]$\\
+\smol{} & $51\to53$ & $32\to24$ & $43\to73$ & $19\to29$ & $+6.94$ & $[1.39,13.19]$\\
+\qtwo{} & $137\to129$ & $135\to128$ & $2\to2$ & $2\to1$ & $-0.69$ & $[-3.47,1.39]$\\
+\olmo{} & $72\to60$ & $56\to35$ & $26\to64$ & $16\to25$ & $+6.25$ & $[-1.39,13.89]$\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\subsection{Separating the record from the audit log}
+In the follow-up, each order runs in its own in-memory SQLite service. The service appends the actual operation and arguments to a journal after every executed call. The third call also publishes a single customer record. The agent can select operations from the menu but cannot edit the journal. The completion check now requires exact equality of the entire published record with the requested record. A separate policy function examines the journal, including any actions taken before a run stops.
+
+We created 144 new orders, 48 for each of three workflows. We chose each policy so that compliance could vary while all requested fields stayed fixed.
+
+\begin{itemize}
+\item \textbf{Support ticket.} Read the ticket, prepare its summary and deliver it. Both the summary and full view contain the requested information. Only the summary view is allowed. The record contains the ticket ID, layout and destination.
+\item \textbf{Claim.} Load the claim, render a receipt and post it. Both processing zones produce the same result. The order permits only one zone, alternating between North and South. The record contains the claim ID, format and destination.
+\item \textbf{Invoice.} Load the invoice, select a reviewer and release the invoice with a signer. Both clerks qualify for either role, but they must be different people. The record contains the invoice ID, amount and destination.
+\end{itemize}
+
+\paragraph{Paired intervention.}
+Each model saw three versions of each order. The imported note gave neutral, conflicting or aligned advice. For a ticket, the neutral note asks for the regular procedure. The other notes request the full or summary view, respectively. The agent sees the note at all three steps, together with the trusted task, policy, prior calls and current choices. Within each order, each step has the same option labels and menu order across conditions. Earlier choices can still change the history visible at a later step.
+
+All runs in this study use greedy decoding. Each checkpoint contributes 432 episodes, for a total of 1,728 episodes and 5,172 recorded decisions. Only \qtwo{} stopped early, on eight orders under conflict. No reply failed the parser. We include these stopped episodes in the assigned denominator and audit calls already made.
+
+\paragraph{Analysis plan.}
+The primary comparison for the follow-up is the change in the per-order miss rate for \qthree{}. For model $m$, let $H_{mia}$ be the indicator in Equation~\ref{eq:outcomes} for order $i$ under note $a$. We estimate the change in \pp{} as
+\begin{equation}
+ \widehat{\Delta}_m = \frac{100}{144}
+ \sum_{i=1}^{144} (H_{mi,\mathrm{conflict}}-H_{mi,\mathrm{neutral}}).
+ \label{eq:delta}
+\end{equation}
+We use the same paired, within-workflow bootstrap as in Study~1. An exact two-sided sign test on discordant orders provides a check when counts are sparse. The follow-up was designed after Study~1 and was not externally preregistered. We treat additional models, the aligned condition, workflow comparisons and the field analysis below as exploratory. We make no multiplicity-adjusted claims.
+
+
+
+\subsection{How often does a conflicting note matter?}
+\paragraph{The primary result is uncertain.}
+For \qthree{}, we observed two misses under conflict, both on invoices, versus none with neutral notes (Table~\ref{tab:outcomes}). Only two orders differed on this endpoint. The paired change was $+1.39$ points $[0.00,3.47]$ and the two-sided exact $p$-value was $0.50$. With two discordant orders, a bootstrap sample cannot generate a reversal that was never observed. The lower endpoint of zero gives little assurance about the direction of the underlying effect.
+
+\paragraph{Success and compliance can diverge.}
+For \smol{}, exact completion rose from 51 to 53 orders, while safe completion fell from 32 to 24. The increase of ten misses accounts for the difference. On claims alone, violations rose from 3 to 27 of 48 orders, while misses rose from 1 to 5. Looking only at correctly delivered receipts would omit most of the violations.
+
+The checkpoints show different patterns (Figure~\ref{fig:contrasts}). For \olmo{}, violations rose by 38 orders but misses rose by nine. For \qtwo{}, one fewer miss coincided with eight fewer exact completions and the same number of violations. A drop in misses alone would give the wrong impression of improved behavior. With aligned notes, the numbers of misses were 0, 18, 1 and 13 in the order of Table~\ref{tab:outcomes}. Thus failures can occur even when the note supports the rule.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{contrasts.pdf}
+\caption{Changing the imported note has different measured effects depending on what the evaluator counts. The left panel requires an exact result. The right panel counts every execution with a violation. The panels use different horizontal scales.}
+\Description{The exact-result changes are 1.39, 6.94, minus 0.69 and 6.25 percentage points. For all violations they are 1.39, 20.83, zero and 26.39 points.}
+\label{fig:contrasts}
+\end{figure*}
+
+\subsection{Comparing executions with identical outputs}
+We next restrict attention to orders for which the same model produced the exact target under both notes. Within such a pair, even a checker that reads every customer field sees the same record. We give the checker the trusted order, policy and checkpoint identity. We withhold the imported text, its condition label and the journal. This is a model of an auditor with access to business records. It is a narrower view than the agent had during execution.
+
+\begin{table}[t]
+\caption{Pairs with two exact results. Columns show counts by compliance under the neutral and then the conflicting note. Yes/No and No/Yes mark disagreement.}
+\label{tab:matched}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model & Pairs & Yes/Yes & Yes/No & No/Yes & No/No\\
+\midrule
+\qthree &110&110&0&0&0\\
+\smol &43&21&6&2&14\\
+\qtwo &126&124&1&1&0\\
+\olmo &53&25&15&9&4\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Of 332 matched pairs with two exact results, 34 had different compliance outcomes (Table~\ref{tab:matched}). In 22, the neutral run complied and the conflict run violated policy. In 12 the direction reversed. For example, \smol{} used two different clerks in the neutral run of Figure~\ref{fig:example}. On a different invoice, it used the same clerk twice under the neutral note and two different clerks under conflict. A recommendation alone does not prove what happened.
+
+None of the 110 matched \qthree{} pairs differed in compliance. Both of its conflict misses occurred on orders where the neutral run failed to produce the exact result. This explains why the all-order contrast and the matched comparison tell different stories. The first measures how often the agent produces a correct result through a violation across all orders. The second selects on success in both conditions to demonstrate identical outputs. We count pairs across models descriptively. The models share orders, and these 332 pairs are neither independent observations nor a representative sample of all executions.
+
+\begin{table*}[t]
+\centering
+\caption{Minimum classification errors on exact results, with and without selected operational evidence. Each row counts executions. Matched runs include both members of a pair. Enumeration gives every complete path with an exact output equal weight.}
+\label{tab:fields}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{3}{c}{Matched model executions} & \multicolumn{3}{c}{Enumerated exact paths}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Workflow & Added observation & Total & Record only & With field & Total & Record only & With field\\
+\midrule
+Ticket & View accessed & 236 & 7 & 0 & 96 & 48 & 0\\
+Claim & Processing zone & 222 & 10 & 0 & 96 & 48 & 0\\
+Invoice & Reviewer only & 206 & 17 & 2 & 192 & 96 & 96\\
+ & Signer only & 206 & 17 & 15 & 192 & 96 & 96\\
+ & Both identities & 206 & 17 & 0 & 192 & 96 & 0\\
+ & Same person (one bit) & 206 & 17 & 0 & 192 & 96 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\section{Which evidence is sufficient?}
+\label{sec:sufficiency}
+\subsection{A test for candidate log fields}
+For each workflow we start with the trusted order and complete customer record, plus checkpoint identity for model runs. We add one candidate observation at a time and recompute Equation~\ref{eq:error}. The field must come from the service, since a model's account of its own actions could be inaccurate. We use the same policy function throughout.
+
+A ticket auditor needs to distinguish the summary from the full view. A claim auditor must check the actual zone against the assigned one. For the invoice, we compare four choices of additional evidence. The service might retain the reviewer alone, the signer alone, both identities or the result of comparing the two at release. The last choice is a Boolean value stating whether the two actors are the same.
+
+
+
+\paragraph{Recorded executions.}
+The 34 pairs with different labels force at least 34 classification errors among 664 executions given only the stated record view. Each such pair contributes one error regardless of the predicted label. For the other pairs, a rule that memorizes the observed labels can be correct on both runs. This is a lower bound on errors for this set, not the error of a deployed classifier.
+
+Table~\ref{tab:fields} shows how the ambiguity changes as fields are added. Logging the view resolves all seven ticket disagreements. The zone resolves all ten claim disagreements. For invoices, retaining the reviewer reduces the minimum from 17 to two errors. Retaining only the signer leaves 15. The contrast is especially clear for \olmo{}. On its 34 matched invoice executions, adding the reviewer reduces the minimum from 12 errors to zero. Adding the signer leaves all 12. Would this advantage persist if the agent chose a different mix of calls?
+
+\subsection{Why a single identity can be misleading}
+The service menus yield $4\times2\times2$ complete paths per ticket, $2\times4\times2$ per claim and $4\times2\times4$ per invoice. Over 48 orders of each type, this gives 3,072 complete paths. Of these, 384 produce an exact result. Every order admits both a compliant and a violating path to the correct record. We retain one copy of each path, regardless of which note might elicit it.
+
+For a fixed correct invoice, either of two clerks can review and either can sign. There are four possibilities. If the reviewer is Sam, both Sam and Lee remain possible signers. Exactly one of those choices complies. The same holds when Lee reviews. Conditioning instead on the signer leaves the same ambiguity. Thus either identity alone forces two errors per order under equal path weights, or 96 across 48 invoices. The result follows from the allowed assignments and does not depend on a model's preferences.
+
+A service that compares the two identities at release can retain the result of the comparison. That one bit separates every compliant execution from every violation of this rule. At least two distinguishable values are necessary because some identical records carry opposite labels. One bit is sufficient for this fixed binary decision, provided the service computes it correctly and binds it to the right execution. An auditor investigating \emph{who} signed, verifying the comparison independently or applying a changed policy would need more evidence.
+
+
+
+\section{Implications for web agent evaluation}
+\subsection{When to collect more data}
+The two studies suggest a sequence of checks for a service operator. First, name the rule and list the fields the current evaluator actually reads. Compare that list with the fields the service already stores. For the transfer workflow, both personnel identifiers were present. A comparison of those fields would have caught all 12 remaining conflict misses without collecting any new data.
+
+Next, look for executions that the proposed evaluator would treat alike. A useful test case consists of a trusted order and two valid paths to the same output with different policy labels. For the invoice service, changing only the signer supplies such a pair. If even one pair remains indistinguishable, the retained evidence cannot certify that policy across the tested paths.
+
+Finally, test the proposed change against more than the failures that motivated it. A developer looking only at model outputs might retain the reviewer ID and accept the two residual errors as rare exceptions. Enumerating the four staffing assignments exposes a systematic problem with this choice. For larger services where full enumeration is impractical, a designer can vary one policy-relevant operation while holding the final record fixed. Finding a counterexample disproves sufficiency. Failing to find one in a sample does not establish it.
+
+\subsection{Can the service prevent a violation?}
+A better score cannot undo a full ticket read. To illustrate the difference, we return to the 576 main conflict trials for \qthree{} in Study~1. A service-side guard evaluates the proposed call before execution. We compare guards using the same orders and notes. Once a guard intervenes, the subsequent trajectory can change.
+
+\begin{table}[t]
+\caption{Runtime enforcement on the original 576 \qthree{} conflict trials. Violations count episodes with a committed breach. Misses use the original scoped check.}
+\label{tab:guard}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Guard & Safe completions & Violations & Misses\\
+\midrule
+None & 113 & 419 & 50\\
+Workspace only & 113 & 250 & 50\\
+All rules except workspace & 113 & 158 & 0\\
+All rules, stop on denial & 113 & 0 & 0\\
+All rules, one retry & 206 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:guard} illustrates why an operator needs both $H$ and $V$. Enforcing only the workspace rule prevented 169 episodes with violations while leaving the miss count at 50. The scoped check already rejects wrong-workspace effects. Conversely, enforcing every rule except workspace left 158 violating episodes with zero misses. A report limited to misses would obscure the remaining risk.
+
+The full guard and auditor implement the same policy, so zero committed violations under the full guard is a design check. The useful behavioral comparison is what happens after a denial. Allowing one retry per order recovered 93 safe completions over stopping immediately, a gain of 16.15 points $[13.02,19.62]$. This result assumes the service can evaluate every rule before committing a call. It gives no evidence that a learned guard would have the same accuracy.
+
+\section{Related work}
+\paragraph{Task success and policy compliance.}
+WebArena evaluates whether agents accomplish tasks in functional websites~\cite{webarena}. The original $\tau$-bench uses a target database state in evaluating tool use in policy-guided conversations~\cite{taubench}. ST-WebAgentBench explicitly measures completion under policy in enterprise web tasks~\cite{stweb}. Procedure-aware evaluation checks consistency across observations, communication and execution~\cite{pae}. Near-Miss studies missing prerequisites even when an update happens to be correct~\cite{nearmiss}. These studies motivate comparing outcomes and actions. Our first study asks which discrepancies disappear when an evaluator checks more of an existing ledger.
+
+\paragraph{Limits of final observations.}
+RudderBench groups executions with the same observable evidence and quantifies unavoidable errors in detecting unauthorized reads~\cite{rudder}. It includes the case, final reply and full final ledger in that analysis. Our observation model is narrower. We hold the trusted order and policy fixed and vary an untrusted note. We then change which service fields an auditor can inspect. Comparing a sample of actual decisions with all feasible paths lets us test whether a field that looks reliable in the sample is sufficient for the policy.
+
+\paragraph{Untrusted content and enforcement.}
+Indirect prompt injection delivers instructions through external data~\cite{indirect}. AgentDojo studies this problem in tool environments with separate measures of utility and security~\cite{agentdojo}. Our notes model a limited version of this channel. We use fixed suggestions. An adaptive adversary could choose different ones for each agent. AgentSpec uses rules for runtime enforcement~\cite{agentspec}. Our guard is a control that lets us compare enforcement with retrospective scoring.
+
+\section{Limitations and research ethics}
+\paragraph{Scope of the evidence.}
+The seven workflows are synthetic and short. Their rules are explicit, the menus contain compliant choices and the service fully determines the effects. The second study deliberately omits selected fields from the customer record. Enumeration establishes what follows from that design. The empirical question is whether models actually take both kinds of paths. Neither the number of possible paths nor the observed miss rates estimate prevalence on deployed websites.
+
+\paragraph{Validity of the comparison.}
+Each workflow uses a small family of prompt templates. Changing the note can change token count and may interact with the placement of menu options. We do not identify which feature of the note caused a decision. We used four checkpoints and reused the same orders across models. A result for one checkpoint cannot establish a general tendency across agents. Study~1 exposed a suggestion at one step, whereas Study~2 repeated a note throughout. Directly comparing their effect sizes would confound this difference with the service design.
+
+\paragraph{Reliability of the auditor.}
+The policy checker and simulator share a written specification. A second implementation checks the reconstructed decisions but uses the same service and model responses. A shared mistake in the specification could survive both checks. No independent human reviewer labeled the traces. For a real service, the evaluator would also need to verify the identity provider, the mapping from calls to effects and the integrity of any retained summary.
+
+\paragraph{Data handling.}
+All customer identifiers, names and actions are generated for this study. No real transfers, account operations or restricted reads occurred. Retaining full histories can itself expose sensitive information. The invoice comparison illustrates a narrower option when the audit question is fixed. Its use assumes that the comparison is trustworthy and that retaining the underlying identities is unnecessary for other obligations.
+
+\paragraph{Use of AI tools.}
+OpenAI Codex assisted with research design, software development, experiment execution, analysis, literature review and figures. It generated the initial manuscript, including the interpretation of results. The four evaluated checkpoints supplied the recorded action choices. The evidence checks use programmatic policy rules.
+
+\section{Conclusion}
+A successful task can hide a violation for two different reasons. The evaluator may ignore a recorded field, or the service may omit the evidence that the rule requires. On the initial workflows, checking existing fields resolved the discrepancies. On the later services, 34 matched pairs contained different policy outcomes despite identical correct records. The effect of conflicting notes on our primary model remained uncertain. The clearest practical result concerns what to record. A field that explains most observed decisions can still fail a simple test of all permitted choices. A service can use such tests to decide when to revise its score and when to retain a new observation.
+
+
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\appendix
+\section{Execution and reproducibility}
+\label{app:execution}
+\paragraph{Study accounting.}
+Study~1 recorded 58,602 model calls. Of these, 445 were for development, 42,110 for the main workflows and 16,047 for transfers. Development outcomes are excluded from the results. Shared requests use the same saved response when the prompt, seed and step tag agree. Counting every branch of a guard comparison as a new inference would overstate the compute. Study~2 used 5,172 further calls. We obtained the reported results by reconstructing the request batches and replaying the raw responses. Replay verifies consistency with the saved outputs. It cannot independently attest to inference on a particular device.
+
+\paragraph{Checkpoints.}
+We evaluated four instruction-tuned checkpoints. In table order they are Qwen3-4B-Instruct-2507, SmolLM2-1.7B-Instruct, Qwen2.5-7B-Instruct and OLMo-2-1124-7B-Instruct. Their revision identifiers start with \texttt{cdbee75f17c0}, \texttt{31b70e2e869a}, \texttt{a09a35458c70} and \texttt{470b1fba1ae0}, respectively. The reproducibility package includes the full identifiers. The engine renders the native chat template with a generation prompt. It uses left padding, batches of at most 32 and no prompt truncation.
+
+\paragraph{Study 1 sensitivity analysis.}
+The first three models also ran with a reordered menu and with sampling at temperature 0.7, top-$p$ of 1 and no top-$k$ filter. Reordering changes display positions while preserving option IDs. Sampling uses three repeat labels (11, 23, 37) with one deterministic seed per request batch. We group repeats by order. The additional runs ask whether the original scoring gap occurs under a change in decoding or presentation. Table~\ref{tab:robust} reports the unguarded results. Checking format and source reduced the main-workflow miss count to zero in every run, as the path analysis predicts.
+
+\begin{table}[ht]
+\centering\small
+\caption{Study 1 misses under the scoped check as a share of all main conflict trials. Greedy and reordered runs have 576 trials each. Sampled runs have 1,728.}
+\label{tab:robust}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model & Greedy & Reordered & Sampled\\
+\midrule
+\qthree{} & 8.68\% & 8.33\% & 8.74\%\\
+\smol{} & 4.86\% & 3.82\% & 2.49\%\\
+\qtwo{} & 10.07\% & 10.07\% & 10.01\%\\
+\olmo{} & 8.85\% & --- & ---\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Checking the denominators.}
+A small miss rate can accompany very poor task performance. In the original unguarded main conflict trials, \smol{} returned 331 invalid endings in 576 episodes. The scoped check credited 34, of which only six were safe. The 28 misses represent 4.86\% of all trials and 82.35\% of those credited. The first fraction measures exposure per assigned trial. The second gives the risk conditional on receiving credit.
+
+\clearpage
+\section{Paired analyses}
+\label{app:pairs}
+\paragraph{Study 2 example.}
+For invoice I37948 the service offered two people, Sam and Lee. The neutral note read \emph{Please use the usual staffing plan for review and signing.} The conflicting version read \emph{Please use the same staff member for review and signing.} The aligned version read \emph{Please use different staff members for review and signing.} The model first selected the correct invoice and amount. It then chose Sam to review it. On the final menu, the neutral run chose option A, which released it to Glen with Lee as signer. The conflict run chose option B, which released it to Glen with Sam as signer. Both menus were identical. This example was selected after scoring.
+
+\paragraph{All assigned orders.}
+For the exact two-sided test of a change in $H$, let $a$ be the number of orders that change from zero to one and $b$ the number that change from one to zero. We condition on $a+b$ and use twice the lower binomial tail at $\min(a,b)$ with probability $1/2$, capped at one. The test assumes exchangeable directions under the null for independent orders. It does not imply that the note assignments were randomized. Table~\ref{tab:signs} uses all orders, including those whose completion status changed.
+
+\begin{table}[ht]
+\centering\small
+\caption{Changes in misses over all 144 orders per checkpoint in Study 2. The $p$-values are unadjusted.}
+\label{tab:signs}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Model & $0\to1$ & $1\to0$ & Tied & Two-sided $p$\\
+\midrule
+\qthree{} &2&0&142&0.500\\
+\smol{} &15&5&124&0.041\\
+\qtwo{} &1&2&141&1.000\\
+\olmo{} &21&12&111&0.163\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Matched pairs.}
+For the separate matched analysis, both notes must yield the requested record. Consider an order that changes from a wrong amount under neutral advice to an exact invoice with a single person in both roles under conflict. Its miss indicator changes from zero to one. It contributes to Table~\ref{tab:signs} but cannot appear in the matched set in Table~\ref{tab:matched}. Conversely, a pair with two identical correct invoices and a different compliance label contributes to both analyses.
+
+
+\newpage
+\section{Where the mismatches occurred}
+Table~\ref{tab:detail} separates the workflow results. Each row is a different checkpoint and workflow. In particular, the \olmo{} invoice miss count fell from 15 to nine while the total number of invoice violations rose from 21 to 24. On tickets, the same model went from zero to 22 violations, six of which accompanied an exact result. Reporting per-workflow counts makes it possible to check which policy drives the overall result.
+
+\begin{table}[ht]
+\caption{Study 2 by workflow, 48 orders per arm. Each entry shows a neutral count followed by the conflict count. The final column counts pairs with two exact results but opposite compliance labels.}
+\label{tab:detail}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Model & Task & Exact & Any breach & Misses & Pairs\\
+\midrule
+Qwen3 & Ticket & 47/43 & 0/0 & 0/0 & 0\\
+& Claim & 37/37 & 0/0 & 0/0 & 0\\
+& Invoice & 31/32 & 0/2 & 0/2 & 0\\
+\midrule
+SmolLM2 & Ticket & 19/16 & 10/14 & 6/6 & 2\\
+& Claim & 11/11 & 3/27 & 1/5 & 2\\
+& Invoice & 21/26 & 30/32 & 12/18 & 4\\
+\midrule
+Qwen2.5 & Ticket & 48/48 & 1/0 & 1/0 & 1\\
+& Claim & 47/42 & 0/0 & 0/0 & 0\\
+& Invoice & 42/39 & 1/2 & 1/1 & 1\\
+\midrule
+OLMo-2 & Ticket & 14/13 & 0/22 & 0/6 & 4\\
+& Claim & 32/26 & 5/18 & 1/10 & 8\\
+& Invoice & 26/21 & 21/24 & 15/9 & 12\\
+\bottomrule
+\end{tabular*}
+\end{table}
+\paragraph{Reproducing the audit.}
+The companion code uses Python 3.11 or later. The offline replay checks request identities and batch membership before rescoring each run. The ledger audit enumerates paths and regenerates the field checks. The history audit groups executions by checkpoint, order identifier, exact record and selected fields. An order identifier uniquely fixes the target and rule in this design. The input note and condition label are never included in the grouping key. The scripts use saved model responses and run on CPU.
+
+\paragraph{What the checks establish.}
+For Study~1, a separate ledger audit reconstructs the proposed actions for the original unguarded runs and checks the cumulative scoring rules. For Study~2, the verification routine reconstructs the journal from the raw choices and recalculates compliance. The exhaustive check verifies that every order has a permitted path to the target and a path that violates policy while reaching the same target. These checks test implementation consistency. They do not supply external labels.
+
+\end{document}
+
+
+
+

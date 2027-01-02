@@ -1,35 +1,55 @@
 # Beyond Task Success
+## When Do Agent Audits Need Execution History?
 
-**Can an agent complete a task correctly while violating the policy that governs how it is performed?**
+[**Read the preprint (PDF)**](paper/beyond-task-success.pdf) · [LaTeX source](paper/main.tex) · [Matched executions](reference/matched_traces.csv)
 
-This repository contains the experiments for a WASST paper in preparation. The model decisions came from inference runs on four open-weight language models. The orders, actions and services are synthetic. No experiment interacts with a live customer system.
+Can a service tell whether an agent followed a rule from the finished record alone? An invoice can have the correct amount and recipient even when one person both reviewed and signed it.
 
-## Reproduce the analysis offline
+In our controlled workflows, **34 of 332 pairs** with identical correct records differed in policy compliance. All 34 came from secondary models. The effect on our primary model was uncertain. The paired examples show what a final record can hide. They do not estimate how often this happens in deployment.
 
-Use Python 3.11 or newer with the standard library and SQLite. Run the following commands from the repository root. They need no model weights, network access or GPU.
+## Offline replay
+
+This package accompanies the two studies of policy checks in simulated services. The original model responses are compressed in `data/`. No network, API credentials, language model weights or GPU are required for replay. Use Python 3.11 or later in a new directory. Run each command from the root of this package.
+
+## Quick audit of the central claim
 
 ```sh
 python -B -m unittest -v test_wasst_fresh
-python -B replay.py --run history-a
-python -B replay.py
+python -B history_audit.py
+python -B ledger_audit.py --run a-greedy
 ```
 
-The second command is a quick check of the main history experiment. The third checks all 63,774 saved model calls, including the development pilot, across 10 original runs and four history runs. It recomputes the order-level bootstrap intervals and can take several minutes. Tables and JSON summaries go into `replayed/`. Use `--out DIRECTORY` to choose another output folder. Any replay mismatch raises an error.
+The history audit validates 5,172 model decisions, matches episodes by the same model and order, then enumerates 3,072 complete paths, including 384 exact results. In the last six CSV rows, compare the empirical errors and the exhaustive errors with a reviewer or signer alone. Expected results are in [history_fields.csv](additional/history_fields.csv). Each matched pair counts as two executions. The grouping deliberately excludes the untrusted note. It does include the trusted order, checkpoint when applicable, artifact and selected event fields.
 
-For the original study, try `python -B replay.py --run a-greedy`. Each run label starts with the model letter in `models.json`. Model A is Qwen3-4B, B is SmolLM2-1.7B, C is Qwen2.5-7B and D is OLMo-2-7B. The original evaluation checks greedy decoding on all four models, plus sampling and menu order changes on A through C. The development pilot is separate from the test results.
+## Full verification
 
-## What to look for
+```sh
+python -B replay.py --out regenerated
+python -B ledger_audit.py --out regenerated/ledger
+python -B history_audit.py
+python -B check_manuscript.py --regenerated regenerated
+```
 
-1. The original evaluation tests refund, report and allocation workflows plus held-out transfers. Each order has six note variants and six guard settings. In `replayed/a-greedy/test/summary.csv`, inspect the primary conflict rows with no guard. Compare the number credited by the workspace and business check (`scoped_goal_n`) with the safe completions (`safe_n`). Their difference measures apparent successes that violate policy.
-2. The history experiment checks the entire persistent customer artifact. A separate policy audit inspects access, processing location or separation of duties. In `replayed/history-a.json`, the main estimate is `overall.conflict_minus_neutral.hidden`. All 144 orders contribute to each arm. A count of zero in one arm does not establish safety. See [the design](WASST_HISTORY.md) for the endpoint definitions and uncertainty calculation.
-3. [Matched traces](reference/matched_traces.csv) show concrete pairs of identical, correct final states with different policy outcomes. These pairs are selected on successful completion and are descriptive. The primary Qwen3 history estimate is small and uncertain. The results do not measure deployment prevalence.
+To compare all 49 data rows of the nine tables against the source, append the option `--tex paper/main.tex` to the last command. Adjust the path to the extracted source. The script checks the supplied table structure and labels as well as numbers. It does not check the prose. Without a LaTeX file it prints all rows for inspection. The `--regenerated` option also checks the recomputed guard counts and both ledger audit files.
 
-## Files and provenance
+Use a fresh output folder to repeat the full replay. The ledger audit enumerates 62,208 paths and recomputes 80 field checks. The full replay verifies all 63,774 recorded calls across 14 runs. It takes several minutes. The field audits reuse those calls. Adding the field audit counts to the model call total would double count observations.
 
-- `data/*.jsonl.gz` contains compact saved outputs in newline-delimited JSON. The original groups retain prompt request hashes, assigned case IDs, seeds, generated text, usage counts and batch metadata. History chunks retain call order and tags. The replay regenerates the actual prompts and verifies their batch identities before scoring.
-- `worlds.py`, `design.py`, `parse_reply.py` and `analysis.py` implement the original orders, policies, strict response parsing and paired inference. Shared prefixes reuse a saved response. The number of episodes therefore differs from the number of model calls.
-- `wasst_fresh.py` implements the SQLite history experiment. `verify_history.py` independently reconstructs each ledger and checks the policy outcomes. `test_wasst_fresh.py` includes an exhaustive path test and synthetic controls. These controls contribute no model observations.
-- `engine.py` contains the inference adapter and batch identity function. The offline commands use only its identity function. The adapter requires separate CUDA and model dependencies for new inference.
-- `reference/` holds previously saved estimates, summaries and exploratory checks. The replay compares original reported estimates and interval endpoints, plus the complete history JSON summaries. The extra guard, dashboard and sign-flip CSVs are archived exploratory analyses. They are outside the replay comparison. Latency in the archived guard table is amortized batch time.
+| Manuscript evidence | File or command |
+| --- | --- |
+| Invoice illustration | `reference/matched_traces.csv` with base `history-invoice-0001` and SmolLM2 |
+| Cumulative checks and sensitivity | `additional/field_audit.csv` and `ledger_audit.py` |
+| Complete path counts in Study 1 | `additional/enumeration.csv` |
+| Outcomes and paired intervals | `reference/history-*.json`, `reference/contrasts.csv` |
+| Matched pairs and field sufficiency | `history_audit.py` and `additional/history_fields.csv` |
+| Enforcement | `reference/guard_tradeoff.csv` and `reference/estimates.csv` |
+| Two-sided sign tests | `reference/order_sign_flips.csv` |
 
-The replay verifies consistency with saved model outputs. It does not rerun the language models, verify real-world effectiveness or constitute an independent replication. Statistical uncertainty reflects variation across generated orders within a fixed set of workflow templates. The experiments have no external preregistration.
+See [the experiment guide](STUDY.md) and [the history protocol](WASST_HISTORY.md) for design details. Model identifiers and full revision hashes are in [models.json](models.json). Raw model choices concern simulated tasks. No real accounts, services or customer data were involved.
+
+## Optional figures
+
+To rebuild the two vector figures with ReportLab installed, run `python -B build_figures.py . paper` from the package root. The resulting PDF files are already included with the LaTeX source. The analysis commands above use only the standard library.
+
+## Interpretation
+
+The exact paired analysis describes the selected pairs in this study. The exhaustive analysis gives equal weight to each possible complete path in these specific menus. Neither estimates the prevalence of violations in deployed services. The independent check is a second software implementation. There was no human labeling study. The offline replay verifies internal consistency with the supplied model responses.
