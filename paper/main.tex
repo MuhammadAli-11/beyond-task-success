@@ -1,8 +1,16 @@
-% Anonymous manuscript for review. Compile with the ACM sigconf class and BibTeX.
+% Compile main.tex for anonymous review, or preprint.tex for the public copy.
+\ifdefined\publicversion
+\documentclass[sigconf,nonacm]{acmart}
+\else
 \documentclass[sigconf,anonymous,review]{acmart}
+\fi
 \setcopyright{none}
 \settopmatter{printacmref=false,printfolios=true}
+\ifdefined\publicversion
+\acmConference[Preprint]{Preprint}{}{}
+\else
 \acmConference[WASST '27]{Workshop on Security, Safety, and Trust for Agents on the Web}{May 2027}{Dublin, Ireland}
+\fi
 \acmYear{2027}
 \copyrightyear{2027}
 \acmDOI{}
@@ -17,8 +25,12 @@
 \begin{document}
 \title[Beyond Task Success]{Beyond Task Success}
 \subtitle{When Do Agent Audits Need Execution History?}
+\ifdefined\publicversion
+\input{byline}
+\else
 \author{Anonymous}
 \renewcommand{\shortauthors}{Anonymous}
+\fi
 \begin{abstract}
 A web agent can deliver a correct invoice even if one person both reviewed and signed it. Can an evaluator detect the violation by checking more fields, or must the service record something new? We test this distinction in seven simulated workflows with four language models and in public $\tau^2$-Bench trajectories. In our first study, Qwen3-4B violated policy in 50 of 163 trials marked successful under conflicting advice. Checking format and source fields already in the ledger caught all 50. In our second study, 332 pairs of runs produced identical correct records. In 34 pairs, only one run complied. All 34 came from the secondary models. The effect of conflicting advice on the primary model remained uncertain. Enumerating the invoice paths showed that retaining either staff identity alone forces 96 errors on 192 correct paths. One trusted bit indicating whether the reviewer also signed resolved every case. In 4,052 successful external runs, we tested whether an agent requested multiple calls in one message. Even an ordered log of tool names, arguments and replies forced at least 94 errors when message boundaries were omitted. These results show how to test which evidence a specific audit requires.
 \end{abstract}
@@ -27,6 +39,9 @@ A web agent can deliver a correct invoice even if one person both reviewed and s
 \ccsdesc[300]{Computing methodologies~Intelligent agents}
 \keywords{agent evaluation, policy compliance, audit logs, tool use, untrusted content}
 \maketitle
+\ifdefined\publicversion
+\thispagestyle{preprinttitle}
+\fi
 \setlength{\emergencystretch}{2em}
 
 \section{Introduction}
