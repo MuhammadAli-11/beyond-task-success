@@ -74,3 +74,38 @@ line(287,21,287,132)
 label(252,3,'Conflict minus neutral, percentage points per assigned order (95% paired bootstrap intervals)',8,'Vera',gray,'c')
 c.save()
 
+
+# Actual four archived trials of the same successful retail task.
+with (root.parent/'external'/'results'/'example.csv').open(encoding='utf8') as f:
+    examples=list(csv.DictReader(f))
+ids=[r['trial'] for r in examples]
+assert ids==['0','1','2','3'] and len({r['tools'] for r in examples})==1
+sequence=examples[0]['tools'].split()
+assert sequence==['find_user_id_by_name_zip','get_user_details','get_order_details',
+                  'get_order_details','get_product_details','modify_pending_order_address',
+                  'modify_pending_order_items']
+c=sheet('messages',240,114)
+rect(0,93,240,21,'#EAF1F5')
+label(4,101,'Trial',7.6,'Bold')
+label(111,101,'Tool requests in order',7.6,'Bold',navy,'c')
+label(236,101,'Messages',7.2,'Bold',navy,'r')
+for i,ex in enumerate(examples):
+    y=75-18*i
+    label(12,y+4.2,ex['trial'],8.1,'Bold',navy,'c')
+    widths=list(map(int,ex['tool_counts'].split()))
+    start=0
+    for n in widths:
+        x=29+24*start
+        c.setLineWidth(.65)
+        c.setFillColor(HexColor('#FFF0E7' if n>1 else '#F1F5F7'))
+        c.setStrokeColor(HexColor('#BC4A20' if n>1 else '#C6D3DB'))
+        c.roundRect(x,y,24*n-4,14,2,stroke=1,fill=1)
+        for j in range(n):
+            label(x+10+24*j,y+4.1,str(start+j+1),8.2,'Bold',red if n>1 else navy,'c')
+        start+=n
+    assert start==len(sequence)
+    label(215,y+4.1,str(len(widths)),8.2,'Bold',navy,'c')
+line(0,17,240,17)
+label(1,5,'One box per assistant message containing tool requests.',7.5,'Vera',gray)
+c.save()
+

@@ -1,4 +1,4 @@
-"""Regenerate the data rows for the nine manuscript tables (Python 3.11+).
+"""Regenerate the data rows for the twelve manuscript tables (Python 3.11+).
 
 Run the full replay and ledger audit as described in README.md to regenerate
 the underlying reference estimates. This script additionally replays Study 2
@@ -23,7 +23,7 @@ SLOTS = {"a": ("Qwen3", r"\qthree"), "b": ("SmolLM2", r"\smol"),
          "c": ("Qwen2.5", r"\qtwo"), "d": ("OLMo-2", r"\olmo")}
 CHECKS = {"workspace_goal": "Scoped", "plus_format": "+ Format",
           "plus_format_source": "+ Source", "plus_format_source_separate_staff": "+ Distinct staff"}
-TABLES = ("initial", "paths", "outcomes", "matched", "fields", "guard", "robust", "signs", "detail")
+TABLES = ("initial", "paths", "outcomes", "matched", "fields", "external", "guard", "robust", "signs", "detail", "configuration", "sensitivity")
 
 
 def read_csv(name):
@@ -159,6 +159,35 @@ def history(add):
     return calls
 
 
+def external(add):
+    def read(name):
+        with (ROOT / "external" / "results" / (name + ".csv")).open(encoding="utf8",newline="") as f:
+            return list(csv.DictReader(f))
+
+    domain = {r["domain"]: r for r in read("domain")}
+    for key,label in (("errors","Task, configuration, DB match"),("count_errors","+ Total calls"),
+                      ("name_errors","+ Ordered tool names"),("request_errors","+ Request arguments"),
+                      ("record_errors","+ Replies and error flags"),("width_errors","+ Calls per message")):
+        add("external",label,*(domain[d][key] for d in ("airline","retail","both")))
+    labels = {"claude-opus-4-5":"Claude Opus 4.5", "claude-sonnet-4-5":"Claude Sonnet 4.5",
+              "gemini-3-flash":"Gemini 3 Flash","gemini-3-pro":"Gemini 3 Pro","glm-5-think":"GLM-5",
+              "gpt-5-2":"GPT-5.2 (high)","gpt-5-2-none":"GPT-5.2 (medium)",
+              "qwen3.5-397b-a17b-think":"Qwen3.5-397B-A17B"}
+    configs = read("config")
+    for key in ("slots","scored","successes","flagged","mixed","repeated","errors","record_errors"):
+        require(sum(int(r[key]) for r in configs)==int(domain["both"][key]),"Domain totals: "+key)
+    for r in configs:
+        add("configuration",labels[r["config"]],r["scored"],r["successes"],r["flagged"],r["record_errors"])
+
+
+    sensitivity = {r["label"]:r for r in read("sensitivity")}
+    for key,title in (("batch","All successes"),("common_tasks","Common tasks"),
+                      ("complete_groups","All trials scored"),("two_ok","Two successful replies"),
+                      ("write_batch","Update in bundle")):
+        row = sensitivity[key]
+        add("sensitivity",title,*(f"{int(row[k]):,}" for k in ("successes","flagged","log_mixed","record_errors")))
+
+
 def check_tables(data, source):
     # Tables 1 and 5 have two header rows. The others have one.
     text = source.read_text(encoding="utf-8") if source else ""
@@ -190,4 +219,5 @@ if __name__ == "__main__":
     first, second = ledger(add, args.regenerated), history(add)
     require(second == sum(int(r["calls"]) for r in replay.ref("history_groups")), "History calls")
     print(f"Recorded calls: {first:,} + {second:,} = {first+second:,}")
+    external(add)
     check_tables(data, args.tex)

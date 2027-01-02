@@ -1,0 +1,9 @@
+config,slots,scored,successes,flagged,groups,repeated,mixed,errors,count_errors,name_errors,request_errors,record_errors,log_repeated,log_mixed,width_errors
+claude-opus-4-5,656,656,531,452,158,146,12,17,6,4,1,1,118,1,0
+claude-sonnet-4-5,656,656,474,178,151,136,46,54,25,17,14,14,87,12,0
+gemini-3-flash,656,656,484,231,140,134,80,103,58,43,31,31,79,27,0
+gemini-3-pro,656,633,507,272,150,143,81,101,53,38,25,25,80,23,0
+glm-5-think,656,652,501,414,152,142,17,25,10,6,3,3,109,3,0
+gpt-5-2,656,656,538,411,155,150,28,35,13,7,7,7,84,6,0
+gpt-5-2-none,656,605,469,328,155,141,38,40,19,15,13,13,72,11,0
+qwen3.5-397b-a17b-think,656,656,548,0,156,150,0,0,0,0,0,0,107,0,0

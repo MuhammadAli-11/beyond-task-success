@@ -2,7 +2,7 @@
 %%% Do NOT edit. File created by BibTeX with style
 %%% ACM-Reference-Format-Journals [18-Jan-2012].
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{13}
 
 %%% ====================================================================
 %%% NOTE TO THE USER: you can override these defaults by providing
@@ -39,6 +39,24 @@
 \@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
 \@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
 \makeatother
+
+\bibitem[Barres et~al\mbox{.}(2026)]%
+        {tau2}
+\bibfield{author}{\bibinfo{person}{Victor Barres}, \bibinfo{person}{Honghua
+  Dong}, \bibinfo{person}{Soham Ray}, \bibinfo{person}{Xujie Si}, {and}
+  \bibinfo{person}{Karthik~R. Narasimhan}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{{$\tau^2$-Bench}: Evaluating Conversational Agents
+  in a Dual-Control Environment}. In \bibinfo{booktitle}{\emph{Proceedings of
+  the 43rd International Conference on Machine Learning}}
+  \emph{(\bibinfo{series}{Proceedings of Machine Learning Research},
+  Vol.~\bibinfo{volume}{306})}. \bibinfo{publisher}{PMLR},
+  \bibinfo{pages}{6736--6782}.
+\newblock
+\urldef\tempurl%
+\url{https://proceedings.mlr.press/v306/barres26a.html}
+\showURL{%
+\tempurl}
+
 
 \bibitem[Cao et~al\mbox{.}(2026)]%
         {pae}
@@ -90,6 +108,20 @@
 \tempurl}
 
 
+\bibitem[Lee and Barke(2026)]%
+        {sca}
+\bibfield{author}{\bibinfo{person}{Jinu Lee} {and} \bibinfo{person}{Shraddha
+  Barke}.} \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{Symbolic Constraint Agents: Mining Formal Tool-Call
+  Constraints to Prevent Agent Errors}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2610.25552}.
+\newblock
+\urldef\tempurl%
+\url{https://arxiv.org/abs/2610.25552}
+\showURL{%
+\tempurl}
+
+
 \bibitem[Levy et~al\mbox{.}(2026)]%
         {stweb}
 \bibfield{author}{\bibinfo{person}{Ido Levy}, \bibinfo{person}{Ben Wiesel},
@@ -135,6 +167,34 @@
   \bibinfo{pages}{296--308}.
 \newblock
 \href{https://doi.org/10.18653/v1/2026.gem-main.30}{doi:\nolinkurl{10.18653/v1/2026.gem-main.30}}
+
+
+\bibitem[Sharma et~al\mbox{.}(2026)]%
+        {agentpex}
+\bibfield{author}{\bibinfo{person}{Reshabh~K Sharma}, \bibinfo{person}{Shraddha
+  Barke}, {and} \bibinfo{person}{Benjamin Zorn}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \showarticletitle{Willful Disobedience: Automatically Detecting
+  Failures in Agentic Traces}. In \bibinfo{booktitle}{\emph{Proceedings of the
+  ACM Conference on AI and Agentic Systems}}. \bibinfo{publisher}{ACM},
+  \bibinfo{address}{New York, NY, USA}, \bibinfo{pages}{584--596}.
+\newblock
+\href{https://doi.org/10.1145/3786335.3813153}{doi:\nolinkurl{10.1145/3786335.3813153}}
+
+
+\bibitem[{Sierra Research}(2026)]%
+        {taudata}
+\bibfield{author}{\bibinfo{person}{{Sierra Research}}.}
+  \bibinfo{year}{2026}\natexlab{}.
+\newblock \bibinfo{title}{{$\tau^2$-Bench} Public Leaderboard. Airline and
+  Retail Trajectories}.
+\newblock \bibinfo{howpublished}{Public trajectory files, February 26 and March
+  2 submissions}.
+\newblock
+\urldef\tempurl%
+\url{https://taubench.com/}
+\showURL{%
+\tempurl}
 
 
 \bibitem[Wang et~al\mbox{.}(2026)]%

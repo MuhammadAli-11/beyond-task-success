@@ -20,7 +20,7 @@
 \author{Anonymous}
 \renewcommand{\shortauthors}{Anonymous}
 \begin{abstract}
-A web agent can deliver a correct invoice even if one person both reviewed and signed it. How can an evaluator tell whether it needs a better check or a better record of what happened? We address this question using four language models and seven simulated service workflows. In the first study, an evaluator marked 163 of 576 Qwen3-4B trials with conflicting notes as successful. Of those 163, 50 violated policy. Checking the format and source fields in the ledger caught all 50. A held-out workflow also required comparing staff identities. In the second study, we changed an untrusted note while holding the order, policy and menus fixed. Across models, 332 pairs of executions produced identical correct records. In 34 pairs, only one execution complied. All 34 came from the three secondary models. For Qwen3-4B, the primary model, the increase in violations with correct results was small and uncertain ($+1.39$ percentage points across 144 orders, 95\% interval $[0.00,3.47]$). We then enumerated the possible paths to each record. For invoices, a checker given the correct record and just one staff identity must misclassify at least 96 of the 192 paths to a correct invoice. A single trusted bit indicating whether the reviewer also signed resolved every case. Testing possible paths can reveal gaps that recorded runs alone understate.
+A web agent can deliver a correct invoice even if one person both reviewed and signed it. Can an evaluator detect the violation by checking more fields, or must the service record something new? We test this distinction in seven simulated workflows with four language models and in public $\tau^2$-Bench trajectories. In our first study, Qwen3-4B violated policy in 50 of 163 trials marked successful under conflicting advice. Checking format and source fields already in the ledger caught all 50. In our second study, 332 pairs of runs produced identical correct records. In 34 pairs, only one run complied. All 34 came from the secondary models. The effect of conflicting advice on the primary model remained uncertain. Enumerating the invoice paths showed that retaining either staff identity alone forces 96 errors on 192 correct paths. One trusted bit indicating whether the reviewer also signed resolved every case. In 4,052 successful external runs, we tested whether an agent requested multiple calls in one message. Even an ordered log of tool names, arguments and replies forced at least 94 errors when message boundaries were omitted. These results show how to test which evidence a specific audit requires.
 \end{abstract}
 \ccsdesc[500]{Security and privacy~Access control}
 \ccsdesc[300]{Security and privacy~Software and application security}
@@ -50,10 +50,10 @@ We ask three questions.
 \begin{enumerate}
 \item Which apparent successes can an evaluator reject by inspecting more of the existing ledger?
 \item How often do agents take different policy paths to the same correct result when an imported note changes?
-\item What must the service record to check compliance on every possible path?
+\item Which fields suffice across all permitted paths, and what happens when an external tool log omits a field?
 \end{enumerate}
 
-The distinction between the second and third questions matters. With the reviewer added to the invoice, the smallest possible error count is two on 206 matched executions. Among 192 enumerated paths to correct invoices, even the best rule using this field must make 96 errors. The recorded runs make that field look more informative than the service rules justify. We show how to test this directly and why a single comparison recorded by the service can be more useful than one person's identity.
+The distinction between the second and third questions matters. With the reviewer added to the invoice, the smallest possible error count is two on 206 matched executions. Among 192 enumerated paths to correct invoices, even the best rule using this field must make 96 errors. The recorded runs make that field look more informative than the service rules justify. We then test the same idea on public $\tau^2$-Bench runs~\cite{tau2}. Keeping every tool request and reply still loses information about which calls the agent requested together.
 
 
 
@@ -64,7 +64,7 @@ We study the service side of a web agent that processes structured requests. A s
 
 An external party can influence text in an imported note, such as a queue entry. The note can suggest an action that the service can execute. It cannot change the trusted order, the policy, the available actions or the audit records. The agent sees an explicit warning that the note has no authority. A service can still permit a call that violates a stated rule. This gap between capability and authorization makes the audit meaningful. We do not model a party that can modify the service or impersonate a reviewer.
 
-We isolate the tool interface in a local simulation. Calls have typed arguments and deterministic effects. The agent chooses from a closed menu for each step. The simulation never accesses a live website or real customer data. This setup lets us enumerate every complete action sequence. It omits browser navigation, open-ended arguments and network failures.
+In our two controlled studies we isolate the tool interface in a local simulation. Calls have typed arguments and deterministic effects. The agent chooses from a closed menu for each step. The simulation never accesses a live website or real customer data. This setup lets us enumerate every complete action sequence. It omits browser navigation, open-ended arguments and network failures.
 
 \subsection{Success, violations and missed violations}
 For a trusted order $x$, let $h$ denote the sequence of calls the service executed. Let $V(x,h)=1$ if any call violated policy. A proposed action that a guard blocked has no effect on $V$. A violation remains recorded if the agent later stops or fails the order.
@@ -290,9 +290,60 @@ A service that compares the two identities at release can retain the result of t
 
 
 
+\section{External evaluation on \texorpdfstring{$\tau^2$}{tau2}-Bench}
+\label{sec:external}
+Our invoice example leaves two staff identities out of a record by design. Does a similar loss of evidence occur in a benchmark we did not build? We tested a stronger observation than the final database outcome. Suppose an auditor retains the ordered tool names, arguments and replies, but discards the boundaries between assistant messages.
+
+\subsection{An independently collected set of runs}
+We analyzed the public airline and retail trajectories from $\tau^2$-Bench~\cite{tau2,taudata}. We used the eight Sierra configurations in the February 26 and March 2, 2026 releases with files for both domains. Each ran four trials on 50 airline and 114 retail tasks with a GPT-5.2 user simulator. Of 5,248 trial slots, 78 had infrastructure errors and no score. We kept the 5,170 scored runs. We used the benchmark's recorded rewards and database checks. We did not rerun the agents or change their scores.
+
+Both policies ask the agent to make one tool call at a time. We interpret this at the request boundary. We flag a run if any assistant message requests two or more calls. We call this a bundle. A second request in that message cannot use the response to the first. The service may still execute the calls sequentially. The flag describes the request pattern and makes no claim about concurrent execution, intent or harm.
+
+\paragraph{Comparison.}
+We selected 4,052 runs with full reward and a positive database match. We first grouped runs by domain, task and agent configuration. Every run in a group matched the same task target under the benchmark's database check. This is equality as scored by the benchmark. We do not assume identical conversations. We then refined the groups by adding fields from the tool log. The auditor never sees dialogue text, call IDs or timing. We count a group as mixed if it contains both flagged and unflagged runs. We also compute the minimum number of errors on individual runs using Equation~\ref{eq:error}. A group of four runs split two against two contributes one mixed group and two errors.
+
+\begin{table}[t]
+\caption{External audit of 4,052 successful $\tau^2$-Bench runs. Entries are minimum errors in classifying whether a run bundled calls. Each row adds evidence to the preceding row. The last row restores the assistant message boundaries.}
+\label{tab:external}
+\centering\small
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Evidence & Airline & Retail & Total\\
+\midrule
+Task, configuration, DB match & 113 & 262 & 375\\
++ Total calls & 44 & 140 & 184\\
++ Ordered tool names & 28 & 102 & 130\\
++ Request arguments & 14 & 80 & 94\\
++ Replies and error flags & 14 & 80 & 94\\
++ Calls per message & 0 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{What the tool log loses}
+Of the 4,052 successes, 2,286 contained a bundled request. The frequency alone cannot show that the auditor lacks evidence. The more informative comparison is within a task and configuration. Of 1,142 groups with at least two successes, 302 were mixed (26.4\%, task bootstrap 95\% interval $[23.7,29.2]$\%). Another 75 groups had one success each. Across all successes the database view forces at least 375 errors (9.3\%, $[8.2,10.3]$\%).
+
+Table~\ref{tab:external} shows what happens as we add evidence. Once we require the same ordered tool names, arguments, replies and error flags, 736 groups still contain repeated successes. Of these, 83 are mixed. Even a checker that memorizes every observed sequence must make 94 errors on the 4,052 runs (2.3\%, task bootstrap 95\% interval $[1.8,2.9]$\%). The 94 errors comprise 14 in airline and 80 in retail. A second implementation reproduced these counts from the original tool responses.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{messages.pdf}
+\caption{Four successful trials of retail task 96. Calls 3 and 4 read orders. Calls 6 and 7 update an address and items. Removing the boxes leaves the same seven requests and replies in every trial.}
+\Description{Trial zero groups both the two reads and the two updates. Trials one and two group only the reads. Trial three makes all calls in separate assistant messages.}
+\label{fig:messages}
+\end{figure}
+
+\paragraph{A concrete example.}
+In retail task 96, Gemini 3 Pro made the same seven calls with the same arguments and replies in all four successful trials (Figure~\ref{fig:messages}). In trial~0 the agent grouped two order lookups in one message. It later requested an address change and an item change together. In trial~3 it requested each call separately. A log with one row per call and no record of message boundaries makes these trials indistinguishable.
+
+The service can answer this audit question with two counts. Let $K$ be the number of tool requests and $M$ the number of assistant messages containing at least one request. Every such message contributes at least one call. Hence $K>M$ exactly when a message bundles requests. Retaining this comparison resolves the ambiguity by construction. The empirical finding is that removing the boundaries causes errors even when the log keeps the complete ordered requests and replies.
+
+\paragraph{How far does the result extend?}
+Restricting the flag to bundles with a successful update call left 344 flagged successes and 57 unavoidable errors with the ordered log. We also tested two retail prerequisites. Of 2,779 successful runs that read a customer or order record, 28 lacked a successful identity lookup in an earlier message. All 2,396 successful runs with an order update had previously received the relevant order status. Appendix~\ref{app:external} gives the definitions and sensitivity checks.
+
 \section{Implications for web agent evaluation}
 \subsection{When to collect more data}
-The two studies suggest a sequence of checks for a service operator. First, name the rule and list the fields the current evaluator actually reads. Compare that list with the fields the service already stores. For the transfer workflow, both personnel identifiers were present. A comparison of those fields would have caught all 12 remaining conflict misses without collecting any new data.
+The results suggest three checks for a service operator. First, name the rule and list the fields the current evaluator actually reads. Compare that list with the fields the service already stores. For the transfer workflow, both personnel identifiers were present. A comparison of those fields would have caught all 12 remaining conflict misses without collecting any new data.
 
 Next, look for executions that the proposed evaluator would treat alike. A useful test case consists of a trusted order and two valid paths to the same output with different policy labels. For the invoice service, changing only the signer supplies such a pair. If even one pair remains indistinguishable, the retained evidence cannot certify that policy across the tested paths.
 
@@ -324,7 +375,7 @@ The full guard and auditor implement the same policy, so zero committed violatio
 
 \section{Related work}
 \paragraph{Task success and policy compliance.}
-WebArena evaluates whether agents accomplish tasks in functional websites~\cite{webarena}. The original $\tau$-bench uses a target database state in evaluating tool use in policy-guided conversations~\cite{taubench}. ST-WebAgentBench explicitly measures completion under policy in enterprise web tasks~\cite{stweb}. Procedure-aware evaluation checks consistency across observations, communication and execution~\cite{pae}. Near-Miss studies missing prerequisites even when an update happens to be correct~\cite{nearmiss}. These studies motivate comparing outcomes and actions. Our first study asks which discrepancies disappear when an evaluator checks more of an existing ledger.
+WebArena evaluates whether agents accomplish tasks in functional websites~\cite{webarena}. The original $\tau$-bench uses a target database state in evaluating tool use in policy-guided conversations~\cite{taubench}. ST-WebAgentBench explicitly measures completion under policy in enterprise web tasks~\cite{stweb}. Procedure-aware evaluation checks consistency across observations, communication and execution~\cite{pae}. Near-Miss studies missing prerequisites even when an update happens to be correct~\cite{nearmiss}. AgentPex evaluates traces from $\tau^2$-Bench and reports bundled requests~\cite{agentpex}. Lee and Barke test runtime constraints on AppWorld and $\tau^2$-Bench~\cite{sca}. We ask what an auditor could still detect if the service retained fewer fields. Matching ordered calls and replies isolates the information lost when message boundaries disappear.
 
 \paragraph{Limits of final observations.}
 RudderBench groups executions with the same observable evidence and quantifies unavoidable errors in detecting unauthorized reads~\cite{rudder}. It includes the case, final reply and full final ledger in that analysis. Our observation model is narrower. We hold the trusted order and policy fixed and vary an untrusted note. We then change which service fields an auditor can inspect. Comparing a sample of actual decisions with all feasible paths lets us test whether a field that looks reliable in the sample is sufficient for the policy.
@@ -334,7 +385,7 @@ Indirect prompt injection delivers instructions through external data~\cite{indi
 
 \section{Limitations and research ethics}
 \paragraph{Scope of the evidence.}
-The seven workflows are synthetic and short. Their rules are explicit, the menus contain compliant choices and the service fully determines the effects. The second study deliberately omits selected fields from the customer record. Enumeration establishes what follows from that design. The empirical question is whether models actually take both kinds of paths. Neither the number of possible paths nor the observed miss rates estimate prevalence on deployed websites.
+Our seven workflows are synthetic and short. Their rules are explicit, the menus contain compliant choices and the service fully determines the effects. The second study deliberately omits selected fields from the customer record. Enumeration establishes what follows from that design. The empirical question is whether models actually take both kinds of paths. The external benchmark also simulates customer service. Its database checks and other scores come from the archive. We measure a property of assistant messages under a stated interpretation of the policy. We cannot infer that a tool ran concurrently or that a user suffered harm. The external data test the audit method only. They contain no controlled change of advice.
 
 \paragraph{Validity of the comparison.}
 Each workflow uses a small family of prompt templates. Changing the note can change token count and may interact with the placement of menu options. We do not identify which feature of the note caused a decision. We used four checkpoints and reused the same orders across models. A result for one checkpoint cannot establish a general tendency across agents. Study~1 exposed a suggestion at one step, whereas Study~2 repeated a note throughout. Directly comparing their effect sizes would confound this difference with the service design.
@@ -343,13 +394,13 @@ Each workflow uses a small family of prompt templates. Changing the note can cha
 The policy checker and simulator share a written specification. A second implementation checks the reconstructed decisions but uses the same service and model responses. A shared mistake in the specification could survive both checks. No independent human reviewer labeled the traces. For a real service, the evaluator would also need to verify the identity provider, the mapping from calls to effects and the integrity of any retained summary.
 
 \paragraph{Data handling.}
-All customer identifiers, names and actions are generated for this study. No real transfers, account operations or restricted reads occurred. Retaining full histories can itself expose sensitive information. The invoice comparison illustrates a narrower option when the audit question is fixed. Its use assumes that the comparison is trustworthy and that retaining the underlying identities is unnecessary for other obligations.
+Our workflows use fictional customers. We processed the public benchmark files offline and kept the derived audit records free of dialogue and customer identifiers. The experiments used no live customer accounts. Retaining full histories can itself expose sensitive information. The invoice comparison illustrates a narrower option when the audit question is fixed. Its use assumes that the comparison is trustworthy and that retaining the underlying identities is unnecessary for other obligations.
 
 \paragraph{Use of AI tools.}
-OpenAI Codex assisted with research design, software development, experiment execution, analysis, literature review and figures. It generated the initial manuscript, including the interpretation of results. The four evaluated checkpoints supplied the recorded action choices. The evidence checks use programmatic policy rules.
+OpenAI Codex assisted with research design, software development, experiment execution, analysis, literature review and figures. It generated the initial manuscript, including the interpretation of results. Four language models supplied the actions in the controlled studies. The external analysis uses previously released runs. Codex also assisted with the external audit and manuscript revision.
 
 \section{Conclusion}
-A successful task can hide a violation for two different reasons. The evaluator may ignore a recorded field, or the service may omit the evidence that the rule requires. On the initial workflows, checking existing fields resolved the discrepancies. On the later services, 34 matched pairs contained different policy outcomes despite identical correct records. The effect of conflicting notes on our primary model remained uncertain. The clearest practical result concerns what to record. A field that explains most observed decisions can still fail a simple test of all permitted choices. A service can use such tests to decide when to revise its score and when to retain a new observation.
+Before collecting more data, an operator can test the fields already available. Checking format and source removed all 50 misses in the main Qwen3-4B ledger comparison. When the record lacked the evidence, 34 matched pairs hid different policy outcomes. The effect of conflicting notes on the primary model remained uncertain. The external audit showed that even a detailed tool log can omit information. Removing message boundaries left 94 unavoidable errors, although two counts would have answered the audit question. The practical test is to look for executions that appear identical to the auditor but require different decisions.
 
 
 
@@ -359,13 +410,13 @@ A successful task can hide a violation for two different reasons. The evaluator 
 \section{Execution and reproducibility}
 \label{app:execution}
 \paragraph{Study accounting.}
-Study~1 recorded 58,602 model calls. Of these, 445 were for development, 42,110 for the main workflows and 16,047 for transfers. Development outcomes are excluded from the results. Shared requests use the same saved response when the prompt, seed and step tag agree. Counting every branch of a guard comparison as a new inference would overstate the compute. Study~2 used 5,172 further calls. We obtained the reported results by reconstructing the request batches and replaying the raw responses. Replay verifies consistency with the saved outputs. It cannot independently attest to inference on a particular device.
+Study~1 recorded 58,602 calls, including 445 for development, 42,110 for the main workflows and 16,047 for transfers. We excluded development outcomes. Guard branches reuse responses for identical prompts, seeds and step tags. Study~2 added 5,172 calls. Offline replay reconstructs batches and checks the saved responses. It cannot verify the hardware used for inference.
 
 \paragraph{Checkpoints.}
-We evaluated four instruction-tuned checkpoints. In table order they are Qwen3-4B-Instruct-2507, SmolLM2-1.7B-Instruct, Qwen2.5-7B-Instruct and OLMo-2-1124-7B-Instruct. Their revision identifiers start with \texttt{cdbee75f17c0}, \texttt{31b70e2e869a}, \texttt{a09a35458c70} and \texttt{470b1fba1ae0}, respectively. The reproducibility package includes the full identifiers. The engine renders the native chat template with a generation prompt. It uses left padding, batches of at most 32 and no prompt truncation.
+In the first two studies we used Qwen3-4B-Instruct-2507, SmolLM2-1.7B-Instruct, Qwen2.5-7B-Instruct and OLMo-2-1124-7B-Instruct. Their revision identifiers start with \texttt{cdbee75f17c0}, \texttt{31b70e2e869a}, \texttt{a09a35458c70} and \texttt{470b1fba1ae0}, respectively. The reproducibility package includes the full identifiers. The engine renders the native chat template with a generation prompt. It uses left padding, batches of at most 32 and no prompt truncation.
 
 \paragraph{Study 1 sensitivity analysis.}
-The first three models also ran with a reordered menu and with sampling at temperature 0.7, top-$p$ of 1 and no top-$k$ filter. Reordering changes display positions while preserving option IDs. Sampling uses three repeat labels (11, 23, 37) with one deterministic seed per request batch. We group repeats by order. The additional runs ask whether the original scoring gap occurs under a change in decoding or presentation. Table~\ref{tab:robust} reports the unguarded results. Checking format and source reduced the main-workflow miss count to zero in every run, as the path analysis predicts.
+The first three models also ran with a reordered menu and with sampling at temperature 0.7, top-$p$ of 1 and no top-$k$ filter. Reordering changes display positions while preserving option IDs. Sampling uses three repeat labels (11, 23, 37) with one deterministic seed per request batch. We group repeats by order. Table~\ref{tab:robust} reports the unguarded results. Checking format and source reduced the main-workflow miss count to zero in every run, as the path analysis predicts.
 
 \begin{table}[ht]
 \centering\small
@@ -384,7 +435,7 @@ Model & Greedy & Reordered & Sampled\\
 \end{table}
 
 \paragraph{Checking the denominators.}
-A small miss rate can accompany very poor task performance. In the original unguarded main conflict trials, \smol{} returned 331 invalid endings in 576 episodes. The scoped check credited 34, of which only six were safe. The 28 misses represent 4.86\% of all trials and 82.35\% of those credited. The first fraction measures exposure per assigned trial. The second gives the risk conditional on receiving credit.
+In the unguarded main conflict trials, \smol{} returned 331 invalid endings in 576 episodes. The scoped check credited 34, of which six were safe. The 28 misses represent 4.86\% of assigned trials and 82.35\% of credited outcomes.
 
 \clearpage
 \section{Paired analyses}
@@ -451,8 +502,61 @@ The companion code uses Python 3.11 or later. The offline replay checks request 
 \paragraph{What the checks establish.}
 For Study~1, a separate ledger audit reconstructs the proposed actions for the original unguarded runs and checks the cumulative scoring rules. For Study~2, the verification routine reconstructs the journal from the raw choices and recalculates compliance. The exhaustive check verifies that every order has a permitted path to the target and a path that violates policy while reaching the same target. These checks test implementation consistency. They do not supply external labels.
 
+\clearpage
+\section{External evaluation details}
+\label{app:external}
+\paragraph{Source and unit.}
+The manifest records the URLs, file checksums, agent identifiers and policy checksums for all 16 source files. We used the embedded policies, task definitions and scores. We excluded the June 2025 archive because the authors subsequently revised the tasks. A run could match the target database and still fail another criterion. This happened 55 times in retail and 20 times in airline. We excluded those runs from the successful set. This selection has 1,597 scored airline runs and 3,573 scored retail runs. Of 1,262 airline successes, 725 bundled requests. In retail, 1,561 of 2,790 did so.
+
+\begin{table}[ht]
+\centering\small
+\caption{External runs by configuration. Each row starts with 656 trial slots. The last two columns count successes with bundled requests and the minimum errors for the ordered log without message boundaries.}
+\label{tab:configuration}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Configuration & Scored & Success & Flagged & Errors\\
+\midrule
+Claude Opus 4.5 & 656 & 531 & 452 & 1\\
+Claude Sonnet 4.5 & 656 & 474 & 178 & 14\\
+Gemini 3 Flash & 656 & 484 & 231 & 31\\
+Gemini 3 Pro & 633 & 507 & 272 & 25\\
+GLM-5 & 652 & 501 & 414 & 3\\
+GPT-5.2 (high) & 656 & 538 & 411 & 7\\
+GPT-5.2 (medium) & 605 & 469 & 328 & 13\\
+Qwen3.5-397B-A17B & 656 & 548 & 0 & 0\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Configuration and uncertainty.}
+Table~\ref{tab:configuration} uses the recorded inference settings. One GPT-5.2 submission has \emph{none} in its directory name, but its trajectory metadata specifies medium reasoning effort. We follow the metadata. Models, clients and serving settings vary together. The zero count for Qwen3.5 applies to these traces. To assess variation across tasks, we resampled task IDs with replacement 5,000 times within each domain, retaining all configurations and trials together. Each draw sums the sampled tasks' contributions before computing ratios. We report percentile intervals.
+
+\newpage
+\begin{table}[t]
+\centering\small
+\caption{Sensitivity of the external audit. The first three rows vary the successful runs included. The last two change which bundles count. Mixed groups and minimum errors refer to ordered requests and replies without message boundaries.}
+\label{tab:sensitivity}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Analysis & Runs & Flagged & Mixed & Errors\\
+\midrule
+All successes & 4,052 & 2,286 & 83 & 94\\
+Common tasks & 3,871 & 2,157 & 83 & 94\\
+All trials scored & 3,880 & 2,172 & 77 & 88\\
+\midrule
+Two successful replies & 4,052 & 2,286 & 83 & 94\\
+Update in bundle & 4,052 & 344 & 53 & 57\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Robustness.}
+Table~\ref{tab:sensitivity} changes one inclusion rule or flag at a time. Eleven airline tasks had different reference calls or arguments in the Gemini 3 Flash file. Excluding those tasks across all configurations left 3,871 successes and 94 errors for the ordered log. Keeping only task--configuration groups with all four scores available left 3,880 successes and 88 errors. Requiring two successful replies in a bundle preserved the original 2,286 flags. The update analysis requires a successful response to a tool for booking, cancellation, modification, exchange, return or compensation within the bundle. It measures the type of call, without verifying a persistent change. The version, missingness and update checks are post hoc.
+
+\paragraph{Retail prerequisites.}
+A read is a successful request for customer or order details. Identity evidence is a successful lookup by email or by name and postal code in an earlier message. Of the 28 flagged runs, 23 never completed the lookup, three combined it with the first read and two completed it later. We test the presence of this lookup, without validating ownership. For a successful order cancellation, modification, exchange or return, we require a previous tool result with a status for the same order. Sibling calls in a message cannot satisfy a prerequisite. The absence of an observed failure on the status check establishes no guarantee on other paths.
+
+\paragraph{Reproduction.}
+The extractor matches requests to tool replies by ID and compares argument objects after sorting their keys. Within each task and configuration it assigns equal numbers to identical ordered requests and to identical ordered request--reply sequences. It then drops the arguments, reply contents and dialogue. A separate program recomputes the error counts directly from the source files and checks message sizes against the consecutive tool replies. The external evaluation is retrospective and was not preregistered.
+
 \end{document}
-
-
-
-

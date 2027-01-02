@@ -1,0 +1,4 @@
+domain,slots,scored,successes,flagged,groups,repeated,mixed,errors,count_errors,name_errors,request_errors,record_errors,log_repeated,log_mixed,width_errors
+airline,1600,1597,1262,725,353,337,87,113,44,28,14,14,128,13,0
+retail,3648,3573,2790,1561,864,805,215,262,140,102,80,80,608,70,0
+both,5248,5170,4052,2286,1217,1142,302,375,184,130,94,94,736,83,0
